@@ -10,18 +10,30 @@
   import { formatCount, formatDateTime, formatPercent, formatSize } from "../format";
   import { i18n, intlLocale, t } from "../i18n.svelte";
   import { currentOs, hasFeature } from "../platform";
-  import { app } from "../state.svelte";
-  import { outcomeTotals, planSteps, progressOf, runPlan, totals, type Detail, type Group, type Row, type RowId, type Step } from "../quick/model";
-  import { askClean, emptyBin, openTool, quick, runQuick, scanAll, stopQuick, stopScan, toggleTick } from "../quick/state.svelte";
+  import { app, expert } from "../state.svelte";
+  import { chosen, outcomeTotals, planSteps, progressOf, runPlan, totals, type Detail, type Group, type Row, type RowId, type Step } from "../quick/model";
+  import { ROW_COLOR, allState, found, fromUnits, isRecommended, pickedUnits, pieceOn, rowPick, segments, selectEverything, splitSize, units, type Segment, type Selection } from "../quick/select";
+  import { askClean, emptyBin, openTool, quick, resetTicks, runQuick, scanAll, setSelection, stopQuick, stopScan, toggleTick, togglePick } from "../quick/state.svelte";
   import ConfirmDialog from "../components/ConfirmDialog.svelte";
   import Icon from "../components/Icon.svelte";
+  import SelectionBar from "../components/SelectionBar.svelte";
 
   const loc = $derived(intlLocale());
   const lang = $derived(i18n.locale);
   const os = $derived(currentOs(app.info?.os));
   const preview = $derived(planSteps({ junk: hasFeature(os, "clean"), bin: hasFeature(os, "recycle-bin"), drive: true }));
-  const tot = $derived(totals(quick.rows, quick.ticks));
-  const plan = $derived(runPlan(quick.rows, quick.ticks));
+  const sel = $derived<Selection>({ ticks: quick.ticks, off: quick.off });
+  const tot = $derived(totals(quick.rows, quick.ticks, quick.off));
+  const plan = $derived(runPlan(quick.rows, quick.ticks, quick.off));
+  const fnd = $derived(found(quick.rows));
+  const segs = $derived(segments(quick.rows, sel));
+  const big = $derived(splitSize(formatSize(tot.bytes, loc)));
+  const unitItems = $derived(units(quick.rows));
+  const picked = $derived(pickedUnits(quick.rows, sel));
+  const allSt = $derived(allState(quick.rows, sel));
+  const isRec = $derived(isRecommended(quick.rows, sel));
+  const cleanLabel = $derived(t(tot.upTo ? "quick-clean-upto" : "quick-clean", { size: formatSize(tot.bytes, loc) }));
+  let wrapEl = $state<HTMLElement | null>(null);
   const done = $derived(outcomeTotals(quick.parts));
   const last = $derived(app.settings.lastQuick);
 
@@ -95,10 +107,19 @@
   }
 
   const finishable = $derived(quick.leftovers.some((g) => leftoverAction(g) !== null));
+
+  function segText(s: Segment): string {
+    const name = t(`quick-row-${s.id}`);
+    const size = formatSize(s.bytes, loc);
+    if (s.state === "some") return t("quick-seg-some", { name, size, picked: formatSize(s.picked, loc) });
+    return t(s.state === "all" ? "quick-seg-all" : "quick-seg-none", { name, size });
+  }
+  const barLabel = $derived(`${t("quick-hero-bar")}. ${segs.map(segText).join("; ")}`);
+  const segColor = (id: RowId) => `var(${ROW_COLOR[id] ?? "--accent"})`;
 </script>
 
 <section class="page quick" data-quick-phase={quick.phase}>
-  <div class="wrap">
+  <div class="wrap" bind:this={wrapEl}>
     <header class="page-head">
       <div>
         <h1>{t("quick-title")}</h1>
@@ -140,28 +161,66 @@
         {@render stepList(quick.steps)}
       </div>
     {:else if quick.phase === "ready"}
-      <div class="summary card" class:empty={!quick.rows.some((r) => r.tickable)}>
-        <div class="grow">
-          <h2 data-quick-total={tot.bytes}>
-            {#if tot.bytes > 0}
-              {t(tot.upTo ? "quick-ready-title-upto" : "quick-ready-title", { size: formatSize(tot.bytes, loc) })}
+      <div class="sum card" class:empty={fnd.bytes <= 0} data-quick-hero>
+        <div class="sum-top">
+          <div class="grow">
+            {#if fnd.bytes > 0}
+              <h2 class="sum-label">{t(tot.upTo ? "quick-hero-label-upto" : "quick-hero-label")}</h2>
+              <p class="big num" data-quick-total={tot.bytes}>
+                <span class="big-v">{big.value}</span><span class="big-u">{big.unit}</span>
+              </p>
+              <p class="muted found" data-quick-found={fnd.bytes}>
+                {t(fnd.upTo ? "quick-hero-found-upto" : "quick-hero-found", { size: formatSize(fnd.bytes, loc), count: formatCount(fnd.count, loc) })}
+              </p>
             {:else}
-              {t("quick-ready-nothing")}
+              <h2>{t("quick-ready-nothing")}</h2>
             {/if}
-          </h2>
+          </div>
+          <div class="sum-actions">
+            <button class="btn" onclick={() => scanAll()} data-effect title={t("quick-rescan-hint")}>
+              <Icon name="refresh" size={16} />{t("quick-rescan")}
+            </button>
+            <button class="btn primary big" data-quick-clean disabled={!plan.length || tot.bytes + tot.count === 0} onclick={ask} data-effect title={t("quick-clean-hint")}>
+              <Icon name="clean" size={18} />{cleanLabel}
+            </button>
+          </div>
+        </div>
+        {#if segs.length}
+          <div class="segbar" role="img" aria-label={barLabel} data-quick-segments>
+            {#each segs as s (s.id)}
+              <span
+                class="seg {s.state}"
+                data-seg={s.id}
+                style="flex-grow: {s.share}; --c: {segColor(s.id)}; --fill: {s.bytes > 0 ? (s.picked / s.bytes) * 100 : 0}%"
+                title={segText(s)}
+              ></span>
+            {/each}
+          </div>
+        {/if}
+        <div class="notes">
           <p class="muted small">{t("quick-ready-sub")}</p>
           {#if tot.upTo}<p class="muted small">{t("quick-upto-note")}</p>{/if}
           {#if quick.stopped}<p class="warn small"><Icon name="info" size={14} />{t("quick-stopped-note")}</p>{/if}
         </div>
-        <div class="sum-actions">
-          <button class="btn ghost" onclick={() => scanAll()} data-effect title={t("quick-rescan-hint")}>
-            <Icon name="refresh" size={16} />{t("quick-rescan")}
-          </button>
-          <button class="btn primary big" data-quick-clean disabled={!plan.length || tot.bytes + tot.count === 0} onclick={ask} data-effect title={t("quick-clean-hint")}>
-            <Icon name="clean" size={18} />{t(tot.upTo ? "quick-clean-upto" : "quick-clean", { size: formatSize(tot.bytes, loc) })}
+      </div>
+
+      {#if unitItems.length}
+        <div class="picks-bar">
+          <label class="all">
+            <input
+              type="checkbox"
+              data-quick-all
+              checked={allSt === "all"}
+              indeterminate={allSt === "some"}
+              onchange={() => setSelection(allSt === "all" ? { ticks: [], off: [] } : selectEverything(quick.rows))}
+            />
+            <span>{t("quick-select-all")}</span>
+          </label>
+          <button class="btn ghost small" data-quick-reset disabled={isRec} onclick={resetTicks} title={t("quick-reset-hint")}>
+            <Icon name="undo" size={14} />{t("quick-reset")}
           </button>
         </div>
-      </div>
+      {/if}
 
       {#each GROUPS as g (g)}
         {@const rows = rowsOf(g)}
@@ -184,6 +243,19 @@
         <summary>{t("quick-how")}</summary>
         {@render stepList(quick.steps)}
       </details>
+
+      {#if picked.length}
+        <SelectionBar
+          items={unitItems}
+          {picked}
+          onchange={(ids) => setSelection(fromUnits(quick.rows, ids))}
+          expert={expert()}
+          scope={wrapEl}
+          primary
+          noLevels
+          action={{ label: () => cleanLabel, icon: "clean", hint: t("quick-clean-hint"), danger: false, testid: "quick-clean", run: ask }}
+        />
+      {/if}
     {:else if quick.phase === "cleaning"}
       <div class="card work" aria-live="polite">
         <div class="work-head">
@@ -300,12 +372,22 @@
 {/snippet}
 
 {#snippet rowView(r: Row)}
-  {@const ticked = quick.ticks.includes(r.id)}
-  <li class="row" class:ticked data-quick-row={r.id}>
+  {@const pick = rowPick(r, sel)}
+  {@const now = chosen([r], quick.ticks, quick.off)[0]}
+  {@const ticked = pick.state !== "none"}
+  {@const split = r.tickable && r.pieces.length > 1}
+  <li class="row" class:ticked class:off={r.tickable && !ticked} data-quick-row={r.id} data-pick={r.tickable ? pick.state : undefined}>
     <div class="row-main">
       {#if r.tickable}
         <label class="pick">
-          <input type="checkbox" data-quick-pick={r.id} checked={ticked} onchange={() => toggleTick(r.id)} aria-label={t(`quick-row-${r.id}`)} />
+          <input
+            type="checkbox"
+            data-quick-pick={r.id}
+            checked={pick.state === "all"}
+            indeterminate={pick.state === "some"}
+            onchange={() => toggleTick(r.id)}
+            aria-label={t(`quick-row-${r.id}`)}
+          />
         </label>
       {:else}
         <span class="pick"></span>
@@ -314,11 +396,19 @@
       <div class="what">
         <strong>{t(`quick-row-${r.id}`)}</strong>
         <span class="muted small">{rowSub(r)}</span>
-        {#if r.running.length && ticked}
-          <span class="warn small"><Icon name="alert" size={13} />{t("quick-close-apps", { apps: r.running.join(", ") })}</span>
+        {#if now?.running.length}
+          <span class="warn small"><Icon name="alert" size={13} />{t("quick-close-apps", { apps: now.running.join(", ") })}</span>
         {/if}
       </div>
-      <span class="size num">{r.bytes > 0 ? formatSize(r.bytes, loc) : ""}</span>
+      <span class="size num" data-quick-size={r.id}>
+        {#if r.tickable && r.bytes > 0}<span class="sw" style="--c: {segColor(r.id)}" aria-hidden="true"></span>{/if}
+        {#if pick.state === "some"}
+          <strong>{formatSize(pick.bytes, loc)}</strong>
+          <span class="of muted">{t("quick-of-total", { size: formatSize(pick.total, loc) })}</span>
+        {:else if r.bytes > 0}
+          {formatSize(r.bytes, loc)}
+        {/if}
+      </span>
       <div class="row-actions">
         {#if r.details.length}
           <button class="btn ghost small" aria-expanded={!!open[r.id]} onclick={() => (open[r.id] = !open[r.id])}>
@@ -339,10 +429,19 @@
       </div>
     </div>
     {#if open[r.id]}
-      <ul class="details">
-        {#each r.details.slice(0, 12) as d, i (i)}
-          <li class="small">
-            <span class="ellipsis" class:mono={!d.group && (r.id === "empty" || r.id === "links")} title={d.label}>{detailLabel(d)}</span>
+      {@const lines = split ? r.details : r.details.slice(0, 12)}
+      <ul class="details" class:split>
+        {#each lines as d, i (i)}
+          {@const key = d.pick}
+          <li class="small" class:off={split && key != null && !pieceOn(r, key, sel)}>
+            {#if split && key != null}
+              <label class="line-pick">
+                <input type="checkbox" data-quick-piece={key} checked={pieceOn(r, key, sel)} onchange={() => togglePick(r.id, key)} />
+                <span class="ellipsis" title={d.label}>{detailLabel(d)}</span>
+              </label>
+            {:else}
+              <span class="ellipsis" class:mono={!d.group && (r.id === "empty" || r.id === "links")} title={d.label}>{detailLabel(d)}</span>
+            {/if}
             {#if d.ruleId}
               {@const rule = d.ruleId}
               <button class="btn ghost small" onclick={() => openTool(rule)}><Icon name="open" size={13} />{t("quick-open-tool")}</button>
@@ -351,8 +450,8 @@
           </li>
         {/each}
       </ul>
-      {#if r.details.length > 12}
-        <p class="muted small more">{t("quick-more-lines", { count: r.details.length - 12 })}</p>
+      {#if r.details.length > lines.length}
+        <p class="muted small more">{t("quick-more-lines", { count: r.details.length - lines.length })}</p>
       {/if}
     {/if}
   </li>
@@ -575,28 +674,91 @@
   }
 
   /* result */
-  .summary {
+  /* the hero: the ticked total is the one figure that matters on this screen */
+  .sum {
+    padding: 20px 22px 16px;
+  }
+  .sum-top {
     display: flex;
-    gap: 16px;
-    align-items: center;
+    gap: 14px 20px;
+    align-items: flex-end;
     flex-wrap: wrap;
-    padding: 18px 20px;
-    border-left: 4px solid var(--risk-safe);
   }
-  .summary.empty {
-    border-left-color: var(--accent);
+  .sum.empty .sum-top {
+    align-items: center;
   }
-  .summary h2 {
-    font-size: 1.35em;
+  .sum-label {
+    font-size: 0.92em;
+    font-weight: 600;
+    color: var(--text-muted);
   }
-  .summary p {
+  .big {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
     margin: 4px 0 0;
+    line-height: 1;
+    text-align: left;
+  }
+  .big-v {
+    font-size: 3.4em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .big-u {
+    font-size: 1.4em;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .found {
+    margin: 10px 0 0;
+    font-variant-numeric: tabular-nums;
   }
   .sum-actions {
     display: flex;
     gap: 8px;
     align-items: center;
     flex-wrap: wrap;
+  }
+  /* one segment per kind, as wide as its share; the unticked part is faded */
+  .segbar {
+    display: flex;
+    gap: 3px;
+    height: 10px;
+    margin-top: 18px;
+  }
+  .seg {
+    flex-basis: 0;
+    min-width: 4px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, var(--c) var(--fill), color-mix(in srgb, var(--c) 32%, var(--surface-2)) var(--fill));
+  }
+  .notes {
+    margin-top: 12px;
+  }
+  .notes p {
+    margin: 2px 0 0;
+  }
+  .picks-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 6px 0 19px;
+  }
+  .all {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .all input,
+  .line-pick input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
   }
   .group header {
     margin-bottom: 4px;
@@ -670,8 +832,33 @@
     min-width: 0;
   }
   .size {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-end;
     font-weight: 600;
     white-space: nowrap;
+  }
+  .row.off .size {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .size .of {
+    font-weight: 400;
+    font-size: 0.88em;
+  }
+  /* ties the row to its segment in the bar above */
+  .sw {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--c);
+  }
+  .row.off .sw {
+    background: color-mix(in srgb, var(--c) 32%, var(--surface-2));
+  }
+  label.pick {
+    cursor: pointer;
   }
   .row-actions {
     display: flex;
@@ -694,6 +881,16 @@
     gap: 10px;
     align-items: center;
     padding: 3px 0;
+  }
+  .details li.off {
+    color: var(--text-muted);
+  }
+  .line-pick {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    cursor: pointer;
   }
   .more {
     margin: 4px 0 0 70px;

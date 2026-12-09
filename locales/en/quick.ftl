@@ -174,3 +174,19 @@ welcome-back = Back
 welcome-skip = Skip
 welcome-done = Start
 settings-welcome-again = Show the welcome again
+
+## Quick clean hero
+
+quick-hero-label = Selected to clean
+quick-hero-label-upto = Selected to clean, up to
+quick-hero-found = Found { $size } · { $count } items you can clean here
+quick-hero-found-upto = Found up to { $size } · { $count } items you can clean here
+quick-hero-bar = What was found, by kind
+quick-seg = { $name }: { $size }
+quick-seg-all = { $name }: { $size }, ticked
+quick-seg-some = { $name }: { $picked } of { $size } ticked
+quick-seg-none = { $name }: { $size }, not ticked
+quick-select-all = Select all
+quick-reset = Back to recommended
+quick-reset-hint = Tick only what Quick clean suggests: everything under Safe to remove.
+quick-of-total = of { $size }

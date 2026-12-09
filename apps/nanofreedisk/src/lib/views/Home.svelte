@@ -29,7 +29,7 @@
     if (!clean.scan && !clean.scanning && !clean.running && quick.phase !== "scanning") void scanJunk();
   });
 
-  const found = $derived(quick.phase === "ready" ? totals(quick.rows, quick.ticks) : null);
+  const found = $derived(quick.phase === "ready" ? totals(quick.rows, quick.ticks, quick.off) : null);
   const freeable = $derived(found ? found.bytes : (clean.scan?.safe ?? null));
   const last = $derived(app.settings.lastQuick);
   const busy = $derived(quick.phase === "scanning" || quick.phase === "cleaning");
@@ -161,7 +161,10 @@
                 <div class="bar usage {level(v)}"><span style="width: {(used / v.total) * 100}%"></span></div>
                 <div class="nums">
                   <span>{t("drive-used", { used: formatSize(used, loc), total: formatSize(v.total, loc) })}</span>
-                  <span class="muted">{t("drive-free", { free: formatSize(v.free, loc) })} · {formatPercent(v.free / v.total, loc)}</span>
+                  <span class="free {level(v)}" data-drive-free={level(v)}>
+                    {#if level(v) !== "ok"}<Icon name="alert" size={13} title={t("drive-low")} />{/if}
+                    {t("drive-free-left", { free: formatSize(v.free, loc), percent: formatPercent(v.free / v.total, loc) })}
+                  </span>
                 </div>
               {:else}
                 <div class="muted nums">{t(`drive-kind-${v.kind}`)}{v.fs ? ` · ${v.fs}` : ""} · {t("drive-not-ready")}</div>
@@ -294,6 +297,20 @@
   }
   .usage span {
     border-radius: 4px;
+  }
+  .free {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    color: var(--text-muted);
+  }
+  .free.warn {
+    color: var(--risk-caution-ink);
+    font-weight: 600;
+  }
+  .free.bad {
+    color: var(--risk-protected-ink);
+    font-weight: 600;
   }
   .usage.warn span {
     background: var(--risk-caution);

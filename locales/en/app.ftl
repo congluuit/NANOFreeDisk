@@ -42,6 +42,8 @@ drive-kind-network = Network
 drive-kind-optical = Optical
 drive-kind-ramdisk = RAM disk
 drive-kind-unknown = Drive
+drive-free-left = { $free } free · { $percent } left
+drive-low = Low on free space
 
 ## Scanning
 

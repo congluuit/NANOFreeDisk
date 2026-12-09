@@ -42,6 +42,8 @@ drive-kind-network = Ổ mạng
 drive-kind-optical = Ổ quang
 drive-kind-ramdisk = Ổ RAM
 drive-kind-unknown = Ổ đĩa
+drive-free-left = Còn trống { $free } · còn { $percent }
+drive-low = Sắp hết dung lượng trống
 
 ## Scanning
 

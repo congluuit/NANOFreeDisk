@@ -174,3 +174,19 @@ welcome-back = Quay lại
 welcome-skip = Bỏ qua
 welcome-done = Bắt đầu
 settings-welcome-again = Hiện lại lời chào
+
+## Dọn nhanh: số lớn đầu trang
+
+quick-hero-label = Đã chọn để dọn
+quick-hero-label-upto = Đã chọn để dọn, tối đa
+quick-hero-found = Tìm thấy { $size } · { $count } mục có thể dọn ở đây
+quick-hero-found-upto = Tìm thấy tới { $size } · { $count } mục có thể dọn ở đây
+quick-hero-bar = Những gì tìm thấy, theo loại
+quick-seg = { $name }: { $size }
+quick-seg-all = { $name }: { $size }, đã chọn
+quick-seg-some = { $name }: đã chọn { $picked } trên { $size }
+quick-seg-none = { $name }: { $size }, chưa chọn
+quick-select-all = Chọn tất cả
+quick-reset = Về mức đề xuất
+quick-reset-hint = Chỉ chọn những gì Dọn nhanh đề xuất: mọi mục trong An toàn để xóa.
+quick-of-total = trên { $size }

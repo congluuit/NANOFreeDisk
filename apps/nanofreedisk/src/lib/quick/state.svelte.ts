@@ -45,6 +45,7 @@ import {
   type Task,
   type Tool,
 } from "./model";
+import { recommended, toggleRow, togglePiece, type Selection } from "./select";
 
 /** A scan of the same drive younger than this is used as is. */
 const REUSE_SECONDS = 15 * 60;
@@ -58,6 +59,8 @@ export const quick = $state({
   steps: [] as Step[],
   rows: [] as Row[],
   ticks: [] as RowId[],
+  /** Pieces of ticked rows the user left out (`pieceId(row, key)`). */
+  off: [] as string[],
   /** The scan was stopped before every step ended. */
   stopped: false,
   stopping: false,
@@ -214,6 +217,7 @@ export async function scanAll(): Promise<void> {
   quick.steps = planSteps({ junk: hasFeature(os, "clean"), bin: hasFeature(os, "recycle-bin"), drive: !!drive });
   quick.rows = [];
   quick.ticks = [];
+  quick.off = [];
   quick.parts = [];
   quick.leftovers = [];
   quick.stopped = false;
@@ -255,6 +259,7 @@ function refreshRows(keepTicks = false): void {
   if (data.dev) quick.steps = quick.steps.map((s) => (s.id === "dev" && s.status === "done" ? { ...s, bytes: devRow?.bytes ?? 0 } : s));
   quick.rows = rows;
   quick.ticks = keepTicks ? sanitizeTicks(rows, quick.ticks) : defaultTicks(rows);
+  if (!keepTicks) quick.off = [];
 }
 
 /** Stop the scan: the running step is asked to stop, the rest is not started. */
@@ -269,10 +274,29 @@ export async function stopScan(): Promise<void> {
   }
 }
 
+/** The current selection (row ticks and the pieces left out). */
+export const selection = (): Selection => ({ ticks: quick.ticks, off: quick.off });
+
+/** Replace the selection (only while the result is shown). */
+export function setSelection(sel: Selection): void {
+  if (quick.phase !== "ready") return;
+  quick.ticks = sel.ticks;
+  quick.off = sel.off;
+}
+
+/** A row's box: tri-state when some of its pieces are left out. */
 export function toggleTick(id: RowId): void {
-  const row = quick.rows.find((r) => r.id === id);
-  if (!row?.tickable || quick.phase !== "ready") return;
-  quick.ticks = quick.ticks.includes(id) ? quick.ticks.filter((x) => x !== id) : [...quick.ticks, id];
+  setSelection(toggleRow(quick.rows, selection(), id));
+}
+
+/** One piece of a row (a rule, a suggestion) in its Details list. */
+export function togglePick(id: RowId, key: string): void {
+  setSelection(togglePiece(quick.rows, selection(), id, key));
+}
+
+/** Back to what Quick clean suggests. */
+export function resetTicks(): void {
+  setSelection(recommended(quick.rows));
 }
 
 // ── Confirmation and the clean ──
@@ -280,7 +304,7 @@ export function toggleTick(id: RowId): void {
 /** Open the one confirmation. Tidy up's planner is asked first, like its own dialog
  * does, so the confirmation lists what it allows and what stays. */
 export async function askClean(): Promise<void> {
-  const plan = runPlan(quick.rows, quick.ticks);
+  const plan = runPlan(quick.rows, quick.ticks, quick.off);
   if (!plan.length || quick.phase !== "ready") return;
   quick.tidyPlan = null;
   const tidy = plan.find((p) => p.tool === "tidy");
@@ -366,7 +390,7 @@ async function runDevCaches(task: Task): Promise<Part> {
 
 /** Run the ticked parts (already confirmed), one tool after the other. */
 export async function runQuick(): Promise<void> {
-  const plan = runPlan(quick.rows, quick.ticks);
+  const plan = runPlan(quick.rows, quick.ticks, quick.off);
   quick.confirm = false;
   if (!plan.length || quick.phase !== "ready") return;
   quick.phase = "cleaning";
@@ -423,6 +447,7 @@ export function resetQuick(): void {
   quick.steps = [];
   quick.rows = [];
   quick.ticks = [];
+  quick.off = [];
   quick.parts = [];
   quick.leftovers = [];
 }

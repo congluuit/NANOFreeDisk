@@ -122,6 +122,21 @@ export interface Detail {
   bytes: number;
   /** A guidance rule's Windows tool can be opened for it. */
   ruleId?: string;
+  /** The piece of the row this line is (it can be ticked on its own). */
+  pick?: string;
+}
+
+/** A part of a tickable row that can be ticked on its own: one rule of a rule walk,
+ * one suggestion of the scan. */
+export interface Piece {
+  /** Rule id or advice group key. */
+  key: string;
+  bytes: number;
+  skipBytes: number;
+  count: number;
+  running: string[];
+  /** Scan entry ids (suggestions). */
+  ids: number[];
 }
 
 export interface Row {
@@ -141,6 +156,8 @@ export interface Row {
   /** Apps to close first (their files are skipped while they run). */
   running: string[];
   details: Detail[];
+  /** Parts that can be ticked on their own (empty: the row goes as a whole). */
+  pieces: Piece[];
   /** What the tool runs on: rule ids, advice group keys or scan entry ids. */
   ruleIds: string[];
   keys: string[];
@@ -191,6 +208,7 @@ export function insideAny(path: string, prefixes: string[]): boolean {
 const QUICK_ACTIONS = ["clean", "quarantine"];
 
 const junkDetail = (r: RuleSummary): Detail => ({ label: r.app, bytes: r.bytes });
+const rulePiece = (r: RuleSummary): Piece => ({ key: r.ruleId, bytes: r.bytes, skipBytes: r.running.length ? r.bytes : 0, count: r.files, running: uniq(r.running), ids: [] });
 const runningOf = (rules: RuleSummary[]): string[] => uniq(rules.flatMap((r) => r.running));
 const skipOf = (rules: RuleSummary[]): number => sum(rules.filter((r) => r.running.length > 0), (r) => r.bytes);
 
@@ -207,7 +225,8 @@ function ruleRow(id: RowId, group: Group, rules: RuleSummary[], ticked: boolean,
     ticked,
     caution,
     running: runningOf(rules),
-    details: sorted.map(junkDetail),
+    details: sorted.map((r) => ({ ...junkDetail(r), pick: r.ruleId })),
+    pieces: sorted.map(rulePiece),
     ruleIds: sorted.map((r) => r.ruleId),
     keys: [],
     ids: [],
@@ -215,7 +234,7 @@ function ruleRow(id: RowId, group: Group, rules: RuleSummary[], ticked: boolean,
 }
 
 function infoRow(id: RowId, group: Group, bytes: number, count: number, details: Detail[] = []): Row {
-  return { id, group, bytes, skipBytes: 0, count, tickable: false, ticked: false, caution: false, running: [], details, ruleIds: [], keys: [], ids: [] };
+  return { id, group, bytes, skipBytes: 0, count, tickable: false, ticked: false, caution: false, running: [], details, pieces: [], ruleIds: [], keys: [], ids: [] };
 }
 
 const titleDetail = (g: AdviceGroup): Detail => ({ label: g.location ?? g.app ?? g.source ?? "", group: g, bytes: g.bytes });
@@ -285,7 +304,15 @@ export function buildRows(i: Inputs): Row[] {
       ticked: true,
       caution: false,
       running: uniq(adv.flatMap((g) => g.requiresClosed)),
-      details: adv.map(titleDetail).sort((a, b) => b.bytes - a.bytes),
+      details: adv.map((g) => ({ ...titleDetail(g), pick: g.key })).sort((a, b) => b.bytes - a.bytes),
+      pieces: adv.map((g) => ({
+        key: g.key,
+        bytes: g.bytes,
+        skipBytes: 0,
+        count: g.count,
+        running: uniq(g.requiresClosed),
+        ids: g.items.map((it) => it.id).filter((x): x is number => x != null),
+      })),
       ruleIds: [],
       keys: adv.map((g) => g.key),
       ids: adv.flatMap((g) => g.items.map((it) => it.id)).filter((x): x is number => x != null),
@@ -349,9 +376,44 @@ export const sanitizeTicks = (rows: Row[], ticks: Iterable<string>): RowId[] => 
   return rows.filter((r) => r.tickable && set.has(r.id)).map((r) => r.id);
 };
 
+/** Id of a piece in the list of pieces left out (`off`). */
+export const pieceId = (row: RowId, key: string): string => `${row}/${key}`;
+
+/** `row` with the pieces in `off` left out (sizes, apps and what runs recomputed). */
+export function narrow(row: Row, off: Iterable<string>): Row {
+  if (!row.pieces.length) return row;
+  const set = new Set(off);
+  const kept = row.pieces.filter((p) => !set.has(pieceId(row.id, p.key)));
+  if (kept.length === row.pieces.length) return row;
+  const keys = new Set(kept.map((p) => p.key));
+  return {
+    ...row,
+    bytes: sum(kept, (p) => p.bytes),
+    skipBytes: sum(kept, (p) => p.skipBytes),
+    count: sum(kept, (p) => p.count),
+    running: uniq(kept.flatMap((p) => p.running)),
+    pieces: kept,
+    ruleIds: row.ruleIds.filter((k) => keys.has(k)),
+    keys: row.keys.filter((k) => keys.has(k)),
+    ids: row.id === "advice" ? kept.flatMap((p) => p.ids) : row.ids,
+  };
+}
+
+/** The ticked rows as they will run: pieces left out removed, a row with every
+ * piece left out not ticked at all. */
+export function chosen(rows: Row[], ticks: Iterable<string>, off: Iterable<string> = []): Row[] {
+  const set = new Set(ticks);
+  const offs = [...off];
+  return rows
+    .filter((r) => r.tickable && set.has(r.id))
+    .map((r) => [r, narrow(r, offs)] as const)
+    .filter(([r, n]) => !r.pieces.length || n.pieces.length > 0)
+    .map(([, n]) => n);
+}
+
 /** Rows whose sizes come from rule walks or scan suggestions: they may overlap on
  * disk (a folder two rules both match), so their sum is an upper bound. */
-const PATH_SOURCES: RowId[] = ["junk", "junk-caution", "dev", "advice"];
+export const PATH_SOURCES: RowId[] = ["junk", "junk-caution", "dev", "advice"];
 
 export interface Totals {
   /** What the ticked rows free, without what open apps keep. */
@@ -367,11 +429,11 @@ export interface Totals {
   running: string[];
 }
 
-/** Totals of the ticked rows. Only tickable rows count: what is "worth a look" or
- * "good to know" never adds to the figure on the Clean button. */
-export function totals(rows: Row[], ticks: Iterable<string>): Totals {
-  const set = new Set(ticks);
-  const picked = rows.filter((r) => r.tickable && set.has(r.id));
+/** Totals of the ticked rows (without the pieces left out). Only tickable rows
+ * count: what is "worth a look" or "good to know" never adds to the figure on the
+ * Clean button. */
+export function totals(rows: Row[], ticks: Iterable<string>, off: Iterable<string> = []): Totals {
+  const picked = chosen(rows, ticks, off);
   const sources = picked.filter((r) => PATH_SOURCES.includes(r.id)).length;
   const skipBytes = sum(picked, (r) => r.skipBytes);
   return {
@@ -399,9 +461,8 @@ export interface Task {
 
 /** What runs, in order: the scan's own suggestions and Tidy first (they act on the
  * entries of the scan, which a rule clean would make stale), then the rule cleans. */
-export function runPlan(rows: Row[], ticks: Iterable<string>): Task[] {
-  const set = new Set(ticks);
-  const picked = rows.filter((r) => r.tickable && set.has(r.id));
+export function runPlan(rows: Row[], ticks: Iterable<string>, off: Iterable<string> = []): Task[] {
+  const picked = chosen(rows, ticks, off);
   const of = (ids: RowId[]) => picked.filter((r) => ids.includes(r.id));
   const task = (tool: Tool, rs: Row[]): Task | null =>
     rs.length
