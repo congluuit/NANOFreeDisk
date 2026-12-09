@@ -56,7 +56,7 @@ test("every key built at run time exists in EN and VI", () => {
     ...["off", "weekly", "monthly"].map((f) => `schedule-freq-${f}`),
     ...Object.values(NOTE_KEYS).map(([id]) => id),
     "activity-kind-clean-scheduled",
-    ...["ai-agent", "ai-app", "ai-ide", "browser", "editor", "game-engine", "gpu", "ide", "llm-runtime", "ml-cache", "package-manager", "sdk", "system", "tool", "toolchain"].map(
+    ...["ai-agent", "ai-app", "ai-ide", "browser", "chat", "editor", "game-engine", "gpu", "ide", "llm-runtime", "media", "ml-cache", "package-manager", "sdk", "system", "tool", "toolchain"].map(
       (c) => `schedule-cat-${c}`,
     ),
   ];

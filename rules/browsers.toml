@@ -9,7 +9,7 @@
 id          = "browsers"
 name        = "Web browser caches"
 version     = "0.1.0"
-description = "HTTP, code, GPU and Service Worker caches of Chrome, Edge, Brave, Vivaldi, Opera and Firefox on Windows."
+description = "HTTP, code, GPU and Service Worker caches of Chrome, Edge, Brave, Vivaldi, Cốc Cốc, Opera and Firefox on Windows."
 
 [[rule]]
 id              = "browser.chrome.cache"
@@ -94,6 +94,27 @@ requires_closed = ["vivaldi.exe"]
 impact          = "Cached web pages, scripts and images. Sites load a little slower the first time; you stay signed in and keep history, passwords and bookmarks."
 impact_vi       = "Bộ đệm trang web, script và hình ảnh. Trang web tải chậm hơn một chút ở lần đầu; bạn vẫn đăng nhập và giữ nguyên lịch sử, mật khẩu, dấu trang."
 verified_on     = 2026-10-16
+
+[[rule]]
+id              = "browser.coccoc.cache"
+vendor          = "Cốc Cốc"
+app             = "Cốc Cốc"
+category        = "browser"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/CocCoc/Browser/User Data/*/Cache/**",
+  "${LOCALAPPDATA}/CocCoc/Browser/User Data/*/Code Cache/**",
+  "${LOCALAPPDATA}/CocCoc/Browser/User Data/*/GPUCache/**",
+  "${LOCALAPPDATA}/CocCoc/Browser/User Data/*/Service Worker/CacheStorage/**",
+  "${LOCALAPPDATA}/CocCoc/Browser/User Data/ShaderCache/**",
+  "${LOCALAPPDATA}/CocCoc/Browser/User Data/GrShaderCache/**",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["browser.exe"]
+impact          = "Cached web pages, scripts and images. Sites load a little slower the first time; you stay signed in and keep history, passwords and bookmarks."
+impact_vi       = "Bộ đệm trang web, script và hình ảnh. Trang web tải chậm hơn một chút ở lần đầu; bạn vẫn đăng nhập và giữ nguyên lịch sử, mật khẩu, dấu trang."
+verified_on     = 2026-12-09
 
 [[rule]]
 id              = "browser.opera.cache"

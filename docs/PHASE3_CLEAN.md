@@ -19,7 +19,7 @@
 
 ### 2.2 Rule engine (`nfd-rules`)
 
-- `Matcher`: mở rộng biến (`${TEMP}`…, đã có `expand`), glob `**`/`*`/`{a,b}` (`globset`), `min_age_days`, `requires_closed` (ánh xạ tên exe → tiến trình đang chạy → mục `Warn`), `exclude`, `level`. Walk dùng scanner sẵn có (không follow link, không vượt volume).
+- `Matcher`: mở rộng biến (`${TEMP}`…, đã có `expand`), glob `**`/`*`/`{a,b}` (`globset`), `min_age_days`, `requires_closed` (ánh xạ tên exe → tiến trình đang chạy → mục `Warn`), `exclude`, `level`. Walk dùng scanner sẵn có (không follow link, không vượt volume). Ngoại lệ duy nhất là **thư mục đã chuyển ổ** (`relocated` trong `matcher.rs`, 2026-12): nếu trên phần cố định của đường dẫn luật có symlink hoặc junction trỏ tới thư mục **cùng tên** (`%APPDATA%\ZaloData` trỏ tới `E:\Apps\ZaloData`, kiểu trang Zalo, Steam Mover hay `mklink /J` để lại), luật được quét ở vị trí thật; mọi đường dẫn của mọi luật (cả 🔒 Keep và `exclude`) đi qua cùng phép đổi nên vẫn khớp nhau. Link khác tên (Temp trỏ sang Documents) hoặc nằm ngay dưới gốc ổ (macOS `/var`) thì giữ nguyên và walk vẫn từ chối như cũ. Ứng viên mang đường dẫn thật, nên `check_live` không gặp `CrossVolume`.
 - Đầu ra `Candidate { rule_id, path, bytes, files, newest_mtime, level }`, tổng theo rule / pack / level.
 - Pack mới: `rules/browsers.toml` (Chrome/Edge/Brave/Opera/Vivaldi/Firefox: Cache, Code Cache, GPUCache, Service Worker CacheStorage — **không** đụng Cookies, History, Login Data, Bookmarks, Local Storage, IndexedDB), `rules/gpu-shader-cache.toml` (NVIDIA DXCache/GLCache, AMD DxCache/VkCache, Intel ShaderCache, `D3DSCache`). Mỗi rule có `impact` EN + VI, `verified_on`; `nfd rules validate` + test cho từng pack.
 

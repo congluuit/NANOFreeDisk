@@ -233,6 +233,88 @@ fn slash(path: &Path) -> String {
     path.to_string_lossy().replace('\\', "/")
 }
 
+/// `expanded` with its literal base moved to where a relocated folder really lives.
+///
+/// People free their system drive by moving an app's folder elsewhere and leaving a
+/// link at the old place (`%APPDATA%\ZaloData` → `E:\Apps\ZaloData`; the Zalo move
+/// does exactly this). The walk never follows links, so the rules of that app would
+/// find nothing. Here a link on the literal base is followed when its target is a
+/// folder **of the same name** as the link, the signature of a moved folder. Any
+/// other link (a temp folder pointing at Documents, macOS `/var` → `/private/var`
+/// right under the root) is left alone, and the walk refuses it as before. Every
+/// path of every rule, Keep rules and excludes included, goes through here, so they
+/// still line up after the move.
+fn relocated(expanded: &str) -> String {
+    let text = expanded.replace('\\', "/");
+    let comps: Vec<&str> = text.split('/').collect();
+    let first_glob = comps.iter().position(|c| is_glob(c)).unwrap_or(comps.len());
+    let Some(first) = comps.first() else {
+        return expanded.to_owned();
+    };
+    let mut current = if first.is_empty() {
+        PathBuf::from("/")
+    } else if first.ends_with(':') {
+        PathBuf::from(format!("{first}{}", std::path::MAIN_SEPARATOR))
+    } else {
+        return expanded.to_owned();
+    };
+    let mut moved = false;
+    let mut used = 1;
+    for (i, comp) in comps.iter().enumerate().take(first_glob).skip(1) {
+        if comp.is_empty() {
+            used = i + 1;
+            continue;
+        }
+        let next = current.join(comp);
+        let Ok(info) = fsinfo::file_info(&next) else {
+            break;
+        };
+        if i == 1 && info.link != LinkKind::None {
+            // right under the root: system links (macOS `/var`), never a moved app
+            // folder; the path keeps its usual form
+            current = next;
+        } else if matches!(info.link, LinkKind::Symlink | LinkKind::Junction) {
+            let Some(target) = std::fs::canonicalize(&next).ok().map(plain) else {
+                break;
+            };
+            let same_name = target
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().to_lowercase() == comp.to_lowercase());
+            if !same_name || !target.is_dir() {
+                break;
+            }
+            current = target;
+            moved = true;
+        } else if info.link != LinkKind::None {
+            break;
+        } else {
+            current = next;
+        }
+        used = i + 1;
+    }
+    if !moved {
+        return expanded.to_owned();
+    }
+    let mut out = slash(&current).trim_end_matches('/').to_owned();
+    for comp in &comps[used..] {
+        out.push('/');
+        out.push_str(comp);
+    }
+    out
+}
+
+/// `path` without the `\\?\` prefix `canonicalize` adds on Windows.
+fn plain(path: PathBuf) -> PathBuf {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{rest}"));
+    }
+    match text.strip_prefix(r"\\?\") {
+        Some(rest) => PathBuf::from(rest),
+        None => path,
+    }
+}
+
 fn compile_path(expanded: &str) -> Option<CompiledPath> {
     let text = expanded.replace('\\', "/");
     let comps: Vec<&str> = text.split('/').collect();
@@ -280,17 +362,17 @@ impl Matcher {
                 if !rule.platform.iter().any(|p| p == platform) {
                     continue;
                 }
-                let paths = rule
+                let expanded: Vec<String> = rule
                     .paths
                     .iter()
                     .filter_map(|p| expand(p, resolve))
-                    .filter_map(|p| compile_path(&p))
+                    .map(|p| relocated(&p))
                     .collect();
+                let paths = expanded.iter().filter_map(|p| compile_path(p)).collect();
                 if rule.level == RiskLevel::Protected {
                     keep.extend(
-                        rule.paths
+                        expanded
                             .iter()
-                            .filter_map(|p| expand(p, resolve))
                             .filter_map(|p| glob(&p.replace('\\', "/"), true)),
                     );
                 }
@@ -298,6 +380,7 @@ impl Matcher {
                     .exclude
                     .iter()
                     .filter_map(|p| expand(p, resolve))
+                    .map(|p| relocated(&p))
                     .filter_map(|p| glob(&p.replace('\\', "/"), true))
                     .collect();
                 rules.push(CompiledRule {
@@ -947,6 +1030,119 @@ verified_on = 2026-10-16
         );
         assert_eq!(crate::revision_of("mcp-chrome-1234"), None);
         assert_eq!(crate::revision_of("chromium"), None);
+    }
+
+    #[test]
+    fn keep_newest_orders_dotted_versions() {
+        let dir = tempfile::tempdir().expect("tmp");
+        let root = dir.path();
+        for d in [
+            "Zalo/Zalo-26.9.10",
+            "Zalo/Zalo-26.10.20",
+            "Zalo/Zalo-26.11.12",
+            "Zalo/resources",
+        ] {
+            write(&root.join(d).join("x.bin"), 1);
+        }
+        let report = run(
+            root,
+            r#""${LOCALAPPDATA}/Zalo/Zalo-*""#,
+            "keep_newest = true",
+        );
+        assert_eq!(
+            names(&report, root),
+            ["Zalo/Zalo-26.10.20", "Zalo/Zalo-26.9.10"]
+        );
+        let v = |s: &str| crate::revision_of(s).map(|(_, r)| r);
+        assert!(v("Zalo-26.10.20") > v("Zalo-26.9.10"));
+        assert!(v("Zalo-26.11.12") > v("Zalo-26.10.20"));
+        assert!(v("app-1.2.3.4") > v("app-1.2.3"));
+        assert_eq!(v("Zalo-1.2.3.4.5"), None);
+        assert_eq!(v("Zalo-1..2"), None);
+        assert_eq!(v("Zalo-70000.1"), None);
+        // folders named by their version alone (CapCut\Apps)
+        for d in [
+            "CapCut/Apps/9.7.1.4203",
+            "CapCut/Apps/9.9.0.4252",
+            "CapCut/Apps/9.10.0.1",
+        ] {
+            write(&root.join(d).join("x.bin"), 1);
+        }
+        write(&root.join("CapCut/Apps/CapCut.exe"), 1);
+        let report = run(
+            root,
+            r#""${LOCALAPPDATA}/CapCut/Apps/*""#,
+            "keep_newest = true",
+        );
+        assert_eq!(
+            names(&report, root),
+            ["CapCut/Apps/9.7.1.4203", "CapCut/Apps/9.9.0.4252"]
+        );
+        assert_eq!(crate::revision_of("CapCut.exe"), None);
+        assert_eq!(crate::revision_of("1.0"), Some((String::new(), 1 << 48)));
+    }
+
+    /// Make `link` point at the folder `target` (junction on Windows, symlink
+    /// elsewhere); `false` when this machine does not allow it.
+    fn link_dir(target: &Path, link: &Path) -> bool {
+        #[cfg(windows)]
+        {
+            std::process::Command::new("cmd")
+                .args(["/C", "mklink", "/J"])
+                .arg(link)
+                .arg(target)
+                .output()
+                .is_ok_and(|o| o.status.success())
+        }
+        #[cfg(not(windows))]
+        {
+            std::os::unix::fs::symlink(target, link).is_ok()
+        }
+    }
+
+    fn unlink_dir(link: &Path) {
+        #[cfg(windows)]
+        let _ = fs::remove_dir(link);
+        #[cfg(not(windows))]
+        let _ = fs::remove_file(link);
+    }
+
+    #[test]
+    fn a_moved_folder_is_cleaned_where_it_lives_now() {
+        let dir = tempfile::tempdir().expect("tmp");
+        let root = dir.path();
+        let moved = root.join("other/drive/ZaloData");
+        write(&moved.join("Cache/a.bin"), 3);
+        write(&moved.join("Database/chat.db"), 3);
+        fs::create_dir_all(root.join("Roaming")).expect("mkdir");
+        let link = root.join("Roaming/ZaloData");
+        if !link_dir(&moved, &link) {
+            return;
+        }
+        let real = plain(fs::canonicalize(&moved).expect("canonical"));
+        let report = run(
+            root,
+            r#""${LOCALAPPDATA}/Roaming/ZaloData/*/**""#,
+            r#"exclude = ["${LOCALAPPDATA}/Roaming/ZaloData/Database/**"]"#,
+        );
+        let found: Vec<PathBuf> = report.candidates.iter().map(|c| c.path.clone()).collect();
+        assert_eq!(found, [real.join("Cache").join("a.bin")]);
+        unlink_dir(&link);
+    }
+
+    #[test]
+    fn a_link_to_a_differently_named_folder_is_not_followed() {
+        let dir = tempfile::tempdir().expect("tmp");
+        let root = dir.path();
+        write(&root.join("Documents/precious.txt"), 3);
+        fs::create_dir_all(root.join("Local")).expect("mkdir");
+        let link = root.join("Local/Temp");
+        if !link_dir(&root.join("Documents"), &link) {
+            return;
+        }
+        let report = run(root, r#""${LOCALAPPDATA}/Local/Temp/**""#, "");
+        assert!(report.candidates.is_empty());
+        unlink_dir(&link);
     }
 
     #[test]

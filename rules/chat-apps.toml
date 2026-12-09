@@ -1,0 +1,294 @@
+# NANOFreeDisk rule pack: chat and video apps popular in Vietnam
+# Zalo PC keeps its chat database in %APPDATA%\ZaloData and every photo, video and
+# voice message you opened in %LOCALAPPDATA%\ZaloPC\<account>\ZaloDownloads, which
+# grows to tens of GB. CapCut keeps each update next to the previous ones. Only
+# caches, logs, update packages and old app versions are ticked; media you viewed in
+# Zalo and effects CapCut downloaded are offered for review only. The chat database,
+# the search index, files you received and CapCut projects are kept (Protected).
+#
+# Paths were measured on Zalo PC 26.11 and CapCut 9.9 (Windows 11). Moved folders
+# (ZaloData linked to another drive, as the Zalo page or `mklink /J` leaves them)
+# are cleaned where they live now; see the matcher's `relocated`.
+
+[pack]
+id          = "chat-apps"
+name        = "Chat and video apps"
+version     = "0.1.0"
+description = "Caches, viewed media, update packages and old versions of Zalo and CapCut."
+
+# ───────────────────────────── Zalo ─────────────────────────────
+
+[[rule]]
+id              = "zalo.chats"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["windows"]
+paths           = [
+  "${APPDATA}/ZaloData/Database/**",
+  "${APPDATA}/ZaloData/databases/**",
+  "${APPDATA}/ZaloData/ftsm_*",
+  "${APPDATA}/ZaloData/Local Storage/**",
+  "${APPDATA}/ZaloData/IndexedDB/**",
+  "${APPDATA}/ZaloData/Partitions/*/Local Storage/**",
+  "${APPDATA}/ZaloData/Partitions/*/IndexedDB/**",
+  "${APPDATA}/ZaloData/pin-vault-data/**",
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/file/**",
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/fileNoise/**",
+  "${LOCALAPPDATA}/ZaloPC/*/sticker/**",
+  "${HOME}/Documents/Zalo Received Files/**",
+]
+level           = "protected"
+impact          = "Your Zalo messages, the search index of your chats, sign-in data, files you received and your stickers. Never deleted."
+impact_vi       = "Tin nhắn Zalo, chỉ mục tìm kiếm tin nhắn, dữ liệu đăng nhập, file bạn nhận và sticker của bạn. Không bao giờ bị xóa."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.cache"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["windows"]
+paths           = [
+  "${APPDATA}/ZaloData/Cache/**",
+  "${APPDATA}/ZaloData/Code Cache/**",
+  "${APPDATA}/ZaloData/GPUCache/**",
+  "${APPDATA}/ZaloData/DawnCache/**",
+  "${APPDATA}/ZaloData/DawnGraphiteCache/**",
+  "${APPDATA}/ZaloData/DawnWebGPUCache/**",
+  "${APPDATA}/ZaloData/Partitions/*/Cache/**",
+  "${APPDATA}/ZaloData/Partitions/*/Code Cache/**",
+  "${APPDATA}/ZaloData/Partitions/*/GPUCache/**",
+  "${APPDATA}/ZaloData/Partitions/*/DawnCache/**",
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/Cache/**",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["Zalo.exe"]
+impact          = "Zalo's web cache and compiled scripts. Zalo starts a little slower once and rebuilds them; your messages and sign-in stay."
+impact_vi       = "Bộ đệm web và mã đã biên dịch của Zalo. Zalo khởi động chậm hơn một chút ở lần đầu rồi tự tạo lại; tin nhắn và đăng nhập vẫn giữ nguyên."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.thumbnails"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/richThumb/**",
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/fileThumb/**",
+  "${APPDATA}/ZaloData/media/*/ZaloDownloads/richThumb/**",
+  "${APPDATA}/ZaloData/media/*/ZaloDownloads/fileThumb/**",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["Zalo.exe"]
+impact          = "Small previews of links and files in your chats. Zalo makes them again when you scroll back to them."
+impact_vi       = "Ảnh xem trước nhỏ của link và file trong các cuộc trò chuyện. Zalo tự tạo lại khi bạn cuộn tới."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.logs"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["windows"]
+paths           = [
+  "${APPDATA}/ZaloData/logs/**",
+  "${APPDATA}/ZaloData/*.log",
+  "${APPDATA}/ZaloData/crash.dmp",
+  "${LOCALAPPDATA}/ZaloCallCrashDumps/**",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["Zalo.exe"]
+impact          = "Zalo's activity logs and crash reports. Only useful to Zalo's support team."
+impact_vi       = "Nhật ký hoạt động và báo cáo lỗi của Zalo. Chỉ có ích cho bộ phận hỗ trợ của Zalo."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.update-package"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/ZaloPC/update/**",
+  "${LOCALAPPDATA}/zalo-updater/*.exe",
+  "${APPDATA}/ZaloData/media/update/**",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["Zalo.exe"]
+impact          = "Update packages Zalo already installed. If an update is still waiting, Zalo downloads it again."
+impact_vi       = "Gói cập nhật Zalo đã cài xong. Nếu còn bản cập nhật đang chờ, Zalo sẽ tự tải lại."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.old-versions"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["windows"]
+paths           = ["${LOCALAPPDATA}/Programs/Zalo/Zalo-*"]
+keep_newest     = true
+level           = "safe"
+regenerates     = true
+requires_closed = ["Zalo.exe"]
+impact          = "Older Zalo versions left next to the one you use. The newest version always stays."
+impact_vi       = "Các phiên bản Zalo cũ còn nằm cạnh bản đang dùng. Bản mới nhất luôn được giữ lại."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.viewed-media"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/picture/**",
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/video/**",
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/voice/**",
+  "${LOCALAPPDATA}/ZaloPC/*/ZaloDownloads/resource/**",
+  "${APPDATA}/ZaloData/media/*/ZaloDownloads/picture/**",
+  "${APPDATA}/ZaloData/media/*/ZaloDownloads/video/**",
+  "${APPDATA}/ZaloData/media/*/ZaloDownloads/voice/**",
+  "${APPDATA}/ZaloData/media/*/ZaloDownloads/resource/**",
+]
+level           = "caution"
+regenerates     = false
+requires_closed = ["Zalo.exe"]
+impact          = "Photos, videos and voice messages you opened in Zalo chats. Opening the chat downloads them again, but Zalo does not keep very old media forever: save anything you want to keep first. Your messages stay."
+impact_vi       = "Ảnh, video và tin nhắn thoại bạn đã mở trong Zalo. Mở lại cuộc trò chuyện thì Zalo tải lại, nhưng Zalo không giữ mãi ảnh và video quá cũ, nên hãy lưu những gì muốn giữ trước. Tin nhắn vẫn còn nguyên."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.mac.cache"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["macos"]
+paths           = [
+  "${HOME}/Library/Application Support/ZaloData/Cache/**",
+  "${HOME}/Library/Application Support/ZaloData/Code Cache/**",
+  "${HOME}/Library/Application Support/ZaloData/GPUCache/**",
+  "${HOME}/Library/Application Support/ZaloData/Partitions/*/Cache/**",
+  "${HOME}/Library/Application Support/ZaloData/Partitions/*/Code Cache/**",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["Zalo"]
+impact          = "Zalo's web cache and compiled scripts. Zalo starts a little slower once and rebuilds them; your messages and sign-in stay."
+impact_vi       = "Bộ đệm web và mã đã biên dịch của Zalo. Zalo khởi động chậm hơn một chút ở lần đầu rồi tự tạo lại; tin nhắn và đăng nhập vẫn giữ nguyên."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "zalo.mac.chats"
+vendor          = "VNG"
+app             = "Zalo"
+category        = "chat"
+platform        = ["macos"]
+paths           = [
+  "${HOME}/Library/Application Support/ZaloData/Database/**",
+  "${HOME}/Library/Application Support/ZaloData/ftsm_*",
+  "${HOME}/Library/Application Support/ZaloData/Local Storage/**",
+  "${HOME}/Library/Application Support/ZaloData/IndexedDB/**",
+]
+level           = "protected"
+impact          = "Your Zalo messages, the search index of your chats and sign-in data. Never deleted."
+impact_vi       = "Tin nhắn Zalo, chỉ mục tìm kiếm tin nhắn và dữ liệu đăng nhập. Không bao giờ bị xóa."
+verified_on     = 2026-12-09
+
+# ───────────────────────────── CapCut ─────────────────────────────
+
+[[rule]]
+id              = "capcut.projects"
+vendor          = "ByteDance"
+app             = "CapCut"
+category        = "media"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/CapCut/User Data/Projects/**",
+  "${LOCALAPPDATA}/CapCut/User Data/Cloud files/**",
+  "${LOCALAPPDATA}/CapCut/User Data/Config/**",
+  "${LOCALAPPDATA}/CapCut/User Data/Presets/**",
+  "${LOCALAPPDATA}/CapCut/User Data/Resources/templateDraft/**",
+  "${LOCALAPPDATA}/CapCut/Videos/**",
+]
+level           = "protected"
+impact          = "Your CapCut projects, drafts, exported videos, presets and settings. Never deleted."
+impact_vi       = "Dự án, bản nháp, video đã xuất, preset và thiết lập CapCut của bạn. Không bao giờ bị xóa."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "capcut.cache"
+vendor          = "ByteDance"
+app             = "CapCut"
+category        = "media"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/CapCut/User Data/Cache/**",
+  "${LOCALAPPDATA}/CapCut/User Data/CEF/Cache/**",
+  "${LOCALAPPDATA}/CapCut/User Data/CEF/GrShaderCache/**",
+  "${LOCALAPPDATA}/CapCut/User Data/CEF/ShaderCache/**",
+  "${LOCALAPPDATA}/CapCut/User Data/CEF/GraphiteDawnCache/**",
+  "${LOCALAPPDATA}/CapCut/User Data/ByteBench/**",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["CapCut.exe"]
+impact          = "CapCut's web and graphics caches. CapCut rebuilds them; your projects stay."
+impact_vi       = "Bộ đệm web và đồ họa của CapCut. CapCut tự tạo lại; dự án của bạn vẫn giữ nguyên."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "capcut.logs"
+vendor          = "ByteDance"
+app             = "CapCut"
+category        = "media"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/CapCut/User Data/Log/**",
+  "${LOCALAPPDATA}/CapCut/User Data/VELog/**",
+  "${LOCALAPPDATA}/CapCut/User Data/Crash/**",
+  "${LOCALAPPDATA}/CapCut/User Data/CEF/cef_log.log",
+]
+level           = "safe"
+regenerates     = true
+requires_closed = ["CapCut.exe"]
+impact          = "CapCut's logs and crash reports."
+impact_vi       = "Nhật ký và báo cáo lỗi của CapCut."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "capcut.old-versions"
+vendor          = "ByteDance"
+app             = "CapCut"
+category        = "media"
+platform        = ["windows"]
+paths           = ["${LOCALAPPDATA}/CapCut/Apps/*"]
+keep_newest     = true
+level           = "safe"
+regenerates     = true
+requires_closed = ["CapCut.exe"]
+impact          = "Older CapCut versions kept after each update, about 2 GB each. The newest version always stays."
+impact_vi       = "Các phiên bản CapCut cũ còn lại sau mỗi lần cập nhật, mỗi bản khoảng 2 GB. Bản mới nhất luôn được giữ lại."
+verified_on     = 2026-12-09
+
+[[rule]]
+id              = "capcut.downloads"
+vendor          = "ByteDance"
+app             = "CapCut"
+category        = "media"
+platform        = ["windows"]
+paths           = [
+  "${LOCALAPPDATA}/CapCut/User Data/Download/**",
+  "${LOCALAPPDATA}/CapCut/User Data/Resources/**",
+]
+level           = "caution"
+regenerates     = true
+requires_closed = ["CapCut.exe"]
+impact          = "Effects, fonts, filters and AI models CapCut downloaded. It downloads them again when a project uses them, which takes time and data."
+impact_vi       = "Hiệu ứng, phông chữ, bộ lọc và model AI CapCut đã tải về. CapCut sẽ tải lại khi dự án cần, mất thêm thời gian và dung lượng mạng."
+verified_on     = 2026-12-09

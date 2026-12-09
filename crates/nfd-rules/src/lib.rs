@@ -159,23 +159,49 @@ impl Tool {
 /// `(name, revision)` of a versioned tool folder (`chromium_headless_shell-1248` →
 /// `("chromium_headless_shell", 1248)`); `None` for anything else, including the
 /// signed-in browser profiles of Playwright MCP (`mcp-chrome-…`) and hidden folders.
+///
+/// A dotted version (`Zalo-26.11.12`) has two to four parts of at most 65535 each,
+/// packed into one number that orders like the version (16 bits per part). A folder
+/// named by its version alone (CapCut's `Apps\9.9.0.4252`) has the empty name. Only
+/// folders of the same name are ever compared, so a plain revision and a dotted one
+/// never meet.
 #[must_use]
 pub fn revision_of(name: &str) -> Option<(String, u64)> {
     let lower = name.to_lowercase();
     if lower.starts_with("mcp-") || lower.starts_with('.') {
         return None;
     }
-    let (base, rev) = lower.rsplit_once('-')?;
+    let Some((base, rev)) = lower.rsplit_once('-') else {
+        return dotted(&lower).map(|v| (String::new(), v));
+    };
     let ok = !base.is_empty()
         && base
             .chars()
-            .all(|c| c.is_ascii_lowercase() || c == '_' || c == '-')
-        && !rev.is_empty()
-        && rev.chars().all(|c| c.is_ascii_digit());
+            .all(|c| c.is_ascii_lowercase() || c == '_' || c == '-');
     if !ok {
         return None;
     }
-    Some((base.to_owned(), rev.parse().ok()?))
+    if !rev.is_empty() && rev.chars().all(|c| c.is_ascii_digit()) {
+        return Some((base.to_owned(), rev.parse().ok()?));
+    }
+    dotted(rev).map(|v| (base.to_owned(), v))
+}
+
+/// `26.11.12` packed into one ordered number (see [`revision_of`]).
+fn dotted(rev: &str) -> Option<u64> {
+    let parts: Vec<&str> = rev.split('.').collect();
+    if !(2..=4).contains(&parts.len()) {
+        return None;
+    }
+    let mut packed = 0u64;
+    for (i, part) in parts.iter().enumerate() {
+        if part.is_empty() || !part.chars().all(|c| c.is_ascii_digit()) {
+            return None;
+        }
+        let n: u16 = part.parse().ok()?;
+        packed |= u64::from(n) << (48 - 16 * i);
+    }
+    Some(packed)
 }
 
 fn default_platforms() -> Vec<String> {
@@ -276,6 +302,10 @@ pub const BUILTIN_PACK_FILES: &[(&str, &str)] = &[
     (
         "browsers.toml",
         include_str!("../../../rules/browsers.toml"),
+    ),
+    (
+        "chat-apps.toml",
+        include_str!("../../../rules/chat-apps.toml"),
     ),
     (
         "game-engines.toml",

@@ -112,6 +112,14 @@ pub const BROWSERS: &[BrowserDef] = &[
         layout: Layout::UserData("Vivaldi/User Data"),
     },
     BrowserDef {
+        id: "coccoc",
+        name: "Cốc Cốc",
+        rule_id: "browser.coccoc.cache",
+        exe: "browser.exe",
+        engine: Engine::Chromium,
+        layout: Layout::UserData("CocCoc/Browser/User Data"),
+    },
+    BrowserDef {
         id: "opera",
         name: "Opera / Opera GX",
         rule_id: "browser.opera.cache",
