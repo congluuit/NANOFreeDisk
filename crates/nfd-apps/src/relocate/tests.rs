@@ -108,12 +108,15 @@ fn copy_and_verify_reproduce_the_tree() {
     let mut checked = 0;
     verify_tree(&src, &dst, &ctl, &mut checked, bytes).expect("same");
     assert_eq!(snapshot(&src), snapshot(&dst));
-    let seen = seen.lock().expect("lock");
-    assert!(
-        seen.iter()
-            .any(|p| p.phase == Phase::Copy && p.done == bytes)
-    );
-    assert!(seen.iter().any(|p| p.phase == Phase::Verify));
+    {
+        // release the lock before verify_tree reports progress again
+        let seen = seen.lock().expect("lock");
+        assert!(
+            seen.iter()
+                .any(|p| p.phase == Phase::Copy && p.done == bytes)
+        );
+        assert!(seen.iter().any(|p| p.phase == Phase::Verify));
+    }
     // an extra file in the copy is a difference too
     fs::write(dst.join("extra"), b"x").expect("write");
     assert!(matches!(
