@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { LEFTOVER_GROUPS, groupOf, initial, junkItems, leftoverItems, shortHive, uninstallCommand, visiblePrograms } from "./programs/model.ts";
+import { LEFTOVER_GROUPS, UNUSED_DAYS, groupOf, initial, junkItems, leftoverItems, shortHive, uninstallCommand, unused, visiblePrograms } from "./programs/model.ts";
 import { programsHandlers, resetProgramsMock } from "./programs/mock.ts";
 import type { JunkReport, LeftoverReport, Program } from "./programs/types.ts";
 
@@ -22,6 +22,37 @@ function keys(lang: string): Set<string> {
 }
 
 const list = () => programsHandlers.programs_list({ store: true }) as Program[];
+
+test("not opened for a long time", () => {
+  resetProgramsMock();
+  const now = Math.floor(Date.now() / 1000);
+  const day = 86_400;
+  const base = list().find((p) => p.name === "Discord")!;
+  const at = (lastUsed: number | null, installedAt: number | null, extra: Partial<Program> = {}): Program => ({
+    ...base,
+    lastUsed,
+    installedAt,
+    ...extra,
+  });
+  // opened recently, opened long ago, never recorded but old, never recorded and new
+  assert.equal(unused(at(now - 5 * day, now - 900 * day), now), false);
+  assert.equal(unused(at(now - (UNUSED_DAYS + 1) * day, now - 900 * day), now), true);
+  assert.equal(unused(at(null, now - 400 * day), now), true);
+  assert.equal(unused(at(null, now - 10 * day), now), false);
+  assert.equal(unused(at(null, null), now), false);
+  // runtimes, drivers and kept programs run without being opened
+  assert.equal(unused(at(null, now - 400 * day, { caution: "runtime" }), now), false);
+  assert.equal(unused(at(null, now - 400 * day, { blocked: "self" }), now), false);
+
+  const all = list();
+  const stale = visiblePrograms(all, "", "unused", "name", now).map((p) => p.name);
+  assert.ok(stale.includes("Steam"), "opened 210 days ago");
+  assert.ok(!stale.includes("Discord") && !stale.includes("Zalo"), "opened recently");
+  assert.ok(!stale.some((n) => n.startsWith("Microsoft Visual C++")), "runtimes never count");
+  const byUse = visiblePrograms(all, "", "all", "used", now);
+  const key = (p: Program) => p.lastUsed ?? p.installedAt ?? 0;
+  assert.ok(byUse.every((p, i) => i === 0 || key(byUse[i - 1]) <= key(p)));
+});
 
 test("search, filters and sorting", () => {
   resetProgramsMock();
@@ -97,8 +128,9 @@ test("every code the backend sends has a message in both languages", () => {
   const needed = [
     "nav-programs",
     ...["installed", "junk"].map((x) => `pg-tab-${x}`),
-    ...["all", "win32", "store", "user", "large", "broken"].map((x) => `pg-filter-${x}`),
-    ...["name", "size", "date"].map((x) => `pg-sort-${x}`),
+    ...["all", "win32", "store", "user", "large", "unused", "broken"].map((x) => `pg-filter-${x}`),
+    ...["name", "size", "date", "used"].map((x) => `pg-sort-${x}`),
+    "pg-opened", "pg-opened-none", "pg-opened-hint", "pg-installed-hint",
     ...["runtime", "driver", "windows"].flatMap((x) => [`pg-caution-${x}`, `pg-caution-${x}-hint`]),
     ...["self", "webview2", "no-remove", "no-uninstaller", "non-removable"].map((x) => `pg-blocked-${x}`),
     ...["after-uninstall", "broken", "forced"].map((x) => `pg-left-title-${x}`),

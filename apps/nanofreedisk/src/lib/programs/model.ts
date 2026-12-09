@@ -5,11 +5,24 @@
 import type { SelItem } from "../selection";
 import type { JunkReport, Leftover, LeftoverKind, LeftoverReport, Program } from "./types";
 
-export type ProgramFilter = "all" | "win32" | "store" | "user" | "large" | "broken";
-export type ProgramSort = "name" | "size" | "date";
+export type ProgramFilter = "all" | "win32" | "store" | "user" | "large" | "unused" | "broken";
+export type ProgramSort = "name" | "size" | "date" | "used";
 
 /** Programs at least this big count as "large". */
 export const LARGE_BYTES = 1024 ** 3;
+
+/** Not opened for this many days counts as "unused". */
+export const UNUSED_DAYS = 60;
+
+/** `p` was last opened more than {@link UNUSED_DAYS} ago, or Windows recorded no
+ *  launch and it was installed that long ago. Runtimes, drivers, Windows tools and
+ *  programs that cannot be removed here never count: they run without being opened. */
+export function unused(p: Program, now: number): boolean {
+  if (p.caution || p.blocked) return false;
+  const cutoff = now - UNUSED_DAYS * 86_400;
+  if (p.lastUsed) return p.lastUsed < cutoff;
+  return !!p.installedAt && p.installedAt < cutoff;
+}
 
 /** Lower-case text a search matches: name, publisher, version, install folder. */
 function haystack(p: Program): string {
@@ -17,7 +30,13 @@ function haystack(p: Program): string {
 }
 
 /** The programs to show for `query` (every word must match), `filter` and `sort`. */
-export function visiblePrograms(list: Program[], query: string, filter: ProgramFilter, sort: ProgramSort): Program[] {
+export function visiblePrograms(
+  list: Program[],
+  query: string,
+  filter: ProgramFilter,
+  sort: ProgramSort,
+  now: number = Math.floor(Date.now() / 1000),
+): Program[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const out = list.filter((p) => {
     if (words.length && !words.every((w) => haystack(p).includes(w))) return false;
@@ -30,6 +49,8 @@ export function visiblePrograms(list: Program[], query: string, filter: ProgramF
         return p.scope === "user";
       case "large":
         return p.size >= LARGE_BYTES;
+      case "unused":
+        return unused(p, now);
       case "broken":
         return p.broken;
       default:
@@ -39,6 +60,8 @@ export function visiblePrograms(list: Program[], query: string, filter: ProgramF
   const byName = (a: Program, b: Program) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
   if (sort === "size") out.sort((a, b) => b.size - a.size || byName(a, b));
   else if (sort === "date") out.sort((a, b) => (b.installedAt ?? 0) - (a.installedAt ?? 0) || byName(a, b));
+  // longest unopened first; no recorded launch counts from the install date
+  else if (sort === "used") out.sort((a, b) => (a.lastUsed ?? a.installedAt ?? 0) - (b.lastUsed ?? b.installedAt ?? 0) || byName(a, b));
   else out.sort(byName);
   return out;
 }

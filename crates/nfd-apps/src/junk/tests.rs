@@ -76,6 +76,7 @@ fn discord(f: &Fixture) -> Program {
         icon_index: 0,
         logo: None,
         installed_at: None,
+        last_used: None,
         size: 0,
         size_measured: false,
         product_code: None,

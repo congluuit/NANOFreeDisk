@@ -29,6 +29,7 @@ pub mod registry;
 pub mod remove;
 pub mod runner;
 pub mod startup;
+pub mod usage;
 
 use serde::{Deserialize, Serialize};
 

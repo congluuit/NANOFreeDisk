@@ -16,11 +16,21 @@ pg-filter-win32 = Desktop programs
 pg-filter-store = Store apps
 pg-filter-user = Only for me
 pg-filter-large = Large (1 GB+)
+pg-filter-unused = Not opened in 2 months
 pg-filter-broken = Uninstaller missing
 pg-sort = Sort
 pg-sort-name = By name
 pg-sort-size = By size
 pg-sort-date = By install date
+pg-sort-used = Longest unopened first
+pg-installed-hint = Installed on this date.
+pg-opened = { $days ->
+    [0] Opened today
+    [1] Opened yesterday
+   *[other] Opened { $days } days ago
+}
+pg-opened-none = No launch recorded
+pg-opened-hint = When you last opened it from the Start menu, the taskbar or a folder, as Windows records it. Programs started by other programs or at sign-in are not counted.
 pg-store = Store apps
 pg-refresh = Refresh
 pg-refresh-hint = Read the list of installed programs again.

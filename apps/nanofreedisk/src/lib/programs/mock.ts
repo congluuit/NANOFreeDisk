@@ -27,6 +27,7 @@ function prog(id: string, name: string, publisher: string, size: number, age: nu
     quietUninstall: null,
     icon: `${dir}\\${name.split(" ")[0]}.exe`,
     installedAt: now() - age * DAY,
+    lastUsed: null,
     size,
     sizeMeasured: false,
     productCode: null,
@@ -43,9 +44,9 @@ function prog(id: string, name: string, publisher: string, size: number, age: nu
 let programs: Program[] = [];
 function reset(): void {
   programs = [
-    prog("hklm:Steam", "Steam", "Valve Corporation", 42 * GB, 900),
-    prog("hkcu:Discord", "Discord", "Discord Inc.", 410 * MB, 120),
-    prog("hklm:Zalo", "Zalo", "VNG Corp", 780 * MB, 60),
+    prog("hklm:Steam", "Steam", "Valve Corporation", 42 * GB, 900, { lastUsed: now() - 210 * DAY }),
+    prog("hkcu:Discord", "Discord", "Discord Inc.", 410 * MB, 120, { lastUsed: now() - 2 * DAY }),
+    prog("hklm:Zalo", "Zalo", "VNG Corp", 780 * MB, 60, { lastUsed: now() - 3600 }),
     prog("hklm:{AC76BA86}", "Adobe Acrobat Reader", "Adobe", 1.1 * GB, 400, { source: "msi" }),
     prog("hklm:Old Game", "Old Game Launcher", "Retro Studio", 2.3 * GB, 1400, { broken: true }),
     prog("hklm:VC", "Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.38.33130", "Microsoft Corporation", 24 * MB, 700, { caution: "runtime" }),

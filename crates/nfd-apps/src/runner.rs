@@ -518,6 +518,8 @@ pub fn list_programs(
             &resolve_indirect,
         ));
     }
+    let launches = crate::usage::launches(&crate::registry::LiveRegistry, &env);
+    crate::usage::apply(&mut list, &launches);
     let roots = crate::leftovers::Roots::detect(&|v| resolve(v), &|k| std::env::var(k).ok()).all();
     inventory::measure_sizes(&mut list, max_entries, &roots);
     // Store apps: install folder + data folder

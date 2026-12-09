@@ -16,11 +16,21 @@ pg-filter-win32 = Phần mềm desktop
 pg-filter-store = Ứng dụng Store
 pg-filter-user = Chỉ cho tôi
 pg-filter-large = Lớn (1 GB+)
+pg-filter-unused = Hơn 2 tháng chưa mở
 pg-filter-broken = Mất trình gỡ
 pg-sort = Sắp xếp
 pg-sort-name = Theo tên
 pg-sort-size = Theo dung lượng
 pg-sort-date = Theo ngày cài
+pg-sort-used = Lâu chưa mở nhất trước
+pg-installed-hint = Ngày cài đặt.
+pg-opened = { $days ->
+    [0] Mở hôm nay
+    [1] Mở hôm qua
+   *[other] Mở { $days } ngày trước
+}
+pg-opened-none = Chưa thấy mở
+pg-opened-hint = Lần cuối bạn mở từ menu Start, thanh tác vụ hoặc thư mục, theo ghi nhận của Windows. Phần mềm được chương trình khác hoặc lúc đăng nhập tự mở thì không được tính.
 pg-store = Ứng dụng Store
 pg-refresh = Làm mới
 pg-refresh-hint = Đọc lại danh sách phần mềm đã cài.

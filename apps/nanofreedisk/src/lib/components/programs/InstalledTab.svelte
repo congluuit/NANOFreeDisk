@@ -4,11 +4,11 @@
   // vendor's own uninstaller; programs whose uninstaller is gone offer their
   // leftovers instead. Several can be ticked: they are uninstalled one after the
   // other.
-  import { formatCount, formatDate, formatSize } from "../../format";
+  import { daysBetween, formatCount, formatDate, formatSize } from "../../format";
   import { intlLocale, t } from "../../i18n.svelte";
   import { expert, fail } from "../../state.svelte";
   import { programsApi } from "../../programs/api";
-  import { removable, uninstallCommand, visiblePrograms, type ProgramFilter, type ProgramSort } from "../../programs/model";
+  import { removable, uninstallCommand, unused, visiblePrograms, type ProgramFilter, type ProgramSort } from "../../programs/model";
   import { loadPrograms, pg } from "../../programs/state.svelte";
   import type { Program } from "../../programs/types";
   import type { SelItem } from "../../selection";
@@ -24,11 +24,12 @@
     if (!pg.list && !pg.loading) void loadPrograms();
   });
 
-  const shown = $derived(visiblePrograms(pg.list ?? [], pg.query, pg.filter, pg.sort));
+  const now = Math.floor(Date.now() / 1000);
+  const shown = $derived(visiblePrograms(pg.list ?? [], pg.query, pg.filter, pg.sort, now));
   const total = $derived((pg.list ?? []).reduce((s, p) => s + p.size, 0));
   const selItems = $derived<SelItem[]>(shown.map((p) => ({ id: p.id, bytes: p.size, locked: !removable(p) || !!pg.current })));
-  const FILTERS: ProgramFilter[] = ["all", "win32", "store", "user", "large", "broken"];
-  const SORTS: ProgramSort[] = ["name", "size", "date"];
+  const FILTERS: ProgramFilter[] = ["all", "win32", "store", "user", "large", "unused", "broken"];
+  const SORTS: ProgramSort[] = ["name", "size", "date", "used"];
 
   function toggle(id: string) {
     pg.picked = pg.picked.includes(id) ? pg.picked.filter((x) => x !== id) : [...pg.picked, id];
@@ -96,7 +97,12 @@
           </div>
         </div>
         <span class="pg-num size" title={p.sizeMeasured ? t("pg-size-measured") : t("pg-size-registered")}>{p.size ? formatSize(p.size, loc) : "—"}</span>
-        <span class="muted pg-small date">{p.installedAt ? formatDate(p.installedAt, loc) : ""}</span>
+        <span class="pg-small date">
+          <span class="muted" title={t("pg-installed-hint")}>{p.installedAt ? formatDate(p.installedAt, loc) : ""}</span>
+          <span class="opened" class:stale={unused(p, now)} title={t("pg-opened-hint")} data-pg-opened>
+            {p.lastUsed ? t("pg-opened", { days: daysBetween(p.lastUsed, now) }) : t("pg-opened-none")}
+          </span>
+        </span>
         <div class="acts">
           {#if p.installLocation}
             <button class="btn ghost icon" onclick={() => reveal(p)} title={t("pg-reveal")} aria-label={t("pg-reveal")}><Icon name="reveal" size={16} /></button>
@@ -176,7 +182,7 @@
   }
   .prog {
     display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr) 90px 110px auto;
+    grid-template-columns: auto auto minmax(0, 1fr) 90px 130px auto;
     gap: 12px;
     align-items: center;
     padding: 9px 14px;
@@ -207,6 +213,17 @@
     display: inline-flex;
     gap: 3px;
     align-items: center;
+  }
+  .date {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .opened {
+    color: var(--text-muted);
+  }
+  .opened.stale {
+    color: var(--risk-caution-ink);
   }
   .acts {
     display: flex;

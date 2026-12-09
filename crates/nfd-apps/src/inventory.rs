@@ -55,6 +55,10 @@ pub struct Program {
     pub logo: Option<PathBuf>,
     /// Install date (Unix seconds): `InstallDate`, else the entry's last write.
     pub installed_at: Option<i64>,
+    /// Last time it was opened from Explorer, the Start menu or the taskbar (Unix
+    /// seconds, [`crate::usage`]); `None` when Windows recorded no launch.
+    #[serde(default)]
+    pub last_used: Option<i64>,
     /// Bytes: `EstimatedSize`, or the install folder measured.
     pub size: u64,
     pub size_measured: bool,
@@ -415,6 +419,7 @@ fn read_entry(
         icon: icon.map(|i| i.0),
         logo: None,
         installed_at,
+        last_used: None,
         size,
         size_measured: false,
         product_code,
@@ -676,6 +681,7 @@ pub fn store_programs(
             icon_index: 0,
             logo,
             installed_at: None,
+            last_used: None,
             size: 0,
             size_measured: false,
             product_code: None,

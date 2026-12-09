@@ -25,6 +25,9 @@ export interface Program {
   quietUninstall: string | null;
   icon: string | null;
   installedAt: number | null;
+  /** Last opened from Explorer, Start or the taskbar (Unix seconds); null when
+   *  Windows recorded no launch (it does not count command lines or auto-start). */
+  lastUsed: number | null;
   size: number;
   sizeMeasured: boolean;
   productCode: string | null;
