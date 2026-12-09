@@ -7,6 +7,7 @@
 //! * [`repos`] + [`artifacts`] — Repo Finder and the build artifact policy (C3, C9).
 //! * [`stores`] — package-store cleanup with the tools' own commands (C4).
 //! * [`ai_leftovers`] — what AI coding agents leave behind per session (C10).
+//! * [`models`]: downloaded AI models, one row per model.
 //!
 //! Nothing here deletes anything: modules either produce
 //! [`PlanItem`](nfd_core::plan::PlanItem)s for the Phase 3 Planner → SafetyGate →
@@ -16,6 +17,7 @@ pub mod ai_leftovers;
 pub mod artifacts;
 pub mod devcache;
 pub mod fsutil;
+pub mod models;
 pub mod process;
 pub mod repos;
 pub mod stores;

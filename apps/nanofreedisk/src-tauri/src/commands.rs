@@ -14,6 +14,7 @@ pub mod clean;
 pub mod devcache;
 pub mod diskhealth;
 pub mod dupes;
+pub mod models;
 pub mod programs;
 pub mod recyclebin;
 pub mod schedule;

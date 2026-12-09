@@ -121,12 +121,13 @@ Quy ước chung: mọi thư mục `Cache`, `Code Cache`, `GPUCache`, `DawnCache
 
 | Công cụ | Đường dẫn | Mức | Nếu xóa thì… |
 |---------|-----------|-----|--------------|
-| **Ollama** | `%USERPROFILE%\.ollama\models\blobs\` | 🟡 | Phải `ollama pull` lại (GB → TB); app hiện danh sách model để chọn từng cái |
+| **Ollama** | `%USERPROFILE%\.ollama\models\blobs\` | 🟡 | Phải `ollama pull` lại (GB → TB); tab AI models hiện từng model để gỡ riêng (`AI_LEFTOVERS.md` §7) |
 | **Ollama** | `%USERPROFILE%\.ollama\id_ed25519*` | 🔴 | Key | 
 | **Ollama** | `%LOCALAPPDATA%\Ollama\*.log` | 🟢 | Log |
 | **LM Studio** | `%USERPROFILE%\.lmstudio\models\` (hoặc `%USERPROFILE%\.cache\lm-studio\models\`) | 🟡 | Tải lại model |
 | **LM Studio** | `%USERPROFILE%\.lmstudio\conversations\` | 🔴 | Lịch sử chat người dùng |
 | **Hugging Face** | `%USERPROFILE%\.cache\huggingface\hub\` | 🟡 | Tải lại model/dataset; `token` 🔴 |
+| **Whisper (openai-whisper)** | `%USERPROFILE%\.cache\whisper\*.pt` | 🟡 | Tải lại khi chép lời lần sau (tới ~3 GB mỗi model) |
 | **PyTorch / TF / Keras** | `%USERPROFILE%\.cache\torch\`, `.keras\`, `%LOCALAPPDATA%\tensorflow_datasets\` | 🟡 | Tải lại |
 | **Jan, GPT4All, Msty, AnythingLLM** | `%APPDATA%\Jan\models\`, `%LOCALAPPDATA%\nomic.ai\GPT4All\` … | 🟡 | Tải lại model; chat history 🔴 |
 

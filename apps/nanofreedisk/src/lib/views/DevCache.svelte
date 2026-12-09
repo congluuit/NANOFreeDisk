@@ -14,6 +14,7 @@
   import SafetyNote from "../components/SafetyNote.svelte";
   import AiTab from "../components/devcache/AiTab.svelte";
   import CacheTab from "../components/devcache/CacheTab.svelte";
+  import ModelsTab from "../components/devcache/ModelsTab.svelte";
   import ToolchainsTab from "../components/devcache/ToolchainsTab.svelte";
   import ReposTab from "../components/devcache/ReposTab.svelte";
   import StoresTab from "../components/devcache/StoresTab.svelte";
@@ -23,6 +24,7 @@
   const TABS: { id: DevTab; icon: string }[] = [
     { id: "cache", icon: "devcache" },
     { id: "ai", icon: "agent" },
+    { id: "models", icon: "package" },
     { id: "toolchains", icon: "cpu" },
     { id: "repos", icon: "folder" },
     { id: "stores", icon: "clean" },
@@ -93,6 +95,8 @@
     <CacheTab />
   {:else if dev.tab === "ai"}
     <AiTab />
+  {:else if dev.tab === "models"}
+    <ModelsTab />
   {:else if dev.tab === "toolchains"}
     <ToolchainsTab />
   {:else if dev.tab === "repos"}

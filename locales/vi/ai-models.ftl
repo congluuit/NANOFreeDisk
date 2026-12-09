@@ -1,0 +1,46 @@
+# DevCache → Model AI (docs/AI_LEFTOVERS.md §7). Mọi khóa phải có cả trong
+# en/ai-models.ftl.
+
+dev-tab-models = Model AI
+mdl-intro = Các model đã tải về để chạy AI trên máy, mỗi model một dòng: Hugging Face, Ollama, LM Studio, GPT4All, Whisper, PyTorch, và các tệp model lớn trong Downloads, Desktop, Documents. Không mục nào được chọn sẵn.
+mdl-rescan = Quét lại
+mdl-rescan-hint = Tìm lại các model (chỉ đọc: không xóa gì).
+mdl-unused = Không dùng 3 tháng
+mdl-unused-hint = Chỉ hiện model có tệp không thay đổi trong 90 ngày.
+mdl-loading = Đang tìm các model đã tải… (chỉ đọc)
+mdl-summary = { $count } model, tổng { $size }. Các dòng Hugging Face, Ollama và LM Studio ở thẻ Bộ đệm chứa cùng những tệp này; ở đây chúng được tách theo từng model.
+mdl-error = Không liệt kê được các model: { $message }
+mdl-retry = Thử lại
+mdl-none = Không tìm thấy model nào đã tải.
+mdl-none-searched = Đã tìm trong:
+mdl-none-filtered = Model nào cũng được dùng trong 3 tháng qua.
+mdl-show-all = Hiện mọi model
+mdl-group-hugging-face = Hugging Face
+mdl-group-ollama = Ollama
+mdl-group-lm-studio = LM Studio
+mdl-group-other = Model và tệp khác
+mdl-source-gpt4all = GPT4All
+mdl-source-whisper = Whisper
+mdl-source-torch = PyTorch
+mdl-source-file = Tệp model
+mdl-kind-dataset = dataset
+mdl-kind-space = Space
+mdl-running = { $apps } đang chạy. Hãy đóng nó để gỡ model của nó; NANOFreeDisk không bao giờ tự đóng giúp bạn.
+mdl-used-today = Dùng lần cuối hôm nay
+mdl-used-days = Dùng lần cuối { $n } ngày trước
+mdl-used-months = Dùng lần cuối { $n } tháng trước
+mdl-used-years = Dùng lần cuối { $n } năm trước
+mdl-used-unknown = Chưa rõ lần dùng cuối
+mdl-used-hint = Ước đoán theo thời gian tệp mới nhất của model. Các ứng dụng không ghi lại lúc chúng nạp model.
+mdl-shared = Dùng chung lớp với { $count } model khác: { $size } được giữ lại khi gỡ model này.
+mdl-remove-n = Gỡ { $count } model ({ $size })
+mdl-remove-hint = Sẽ hỏi trước. Model được chuyển vào khu cách ly và khôi phục được từ Lịch sử dọn dẹp trong 7 ngày.
+mdl-confirm-title = Gỡ các model này?
+mdl-confirm-body = { $count } model ({ $size }) sẽ chuyển vào khu cách ly. Bạn khôi phục được từ Lịch sử dọn dẹp trong 7 ngày, sau đó chúng bị xóa. Nếu sau này ứng dụng cần lại model, nó sẽ tải lại.
+mdl-confirm-shared = { $size } lớp của Ollama được giữ lại vì model khác đang dùng.
+mdl-confirm-refused = { $count } model đã chọn không còn gỡ được nên bị bỏ ra.
+mdl-confirm-running = Hãy đóng { $apps } trước. Model của ứng dụng đang chạy sẽ không bị gỡ.
+mdl-confirm-go = Gỡ model
+mdl-close-first = Hãy đóng { $apps } trước rồi gỡ lại các model.
+activity-kind-ai-models = Đã gỡ model AI
+reason-model-shared = Model khác vẫn dùng lớp này nên nó được giữ lại.

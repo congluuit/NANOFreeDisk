@@ -104,3 +104,25 @@ Không `--apply` → chỉ in plan (dry-run). `clean` chỉ lấy mục 🟢 đ�
 - Định dạng transcript / session của desktop app đổi → chỉ mất phần "phiên" (mục vẫn liệt kê, không chọn sẵn khi không biết thời gian); đọc phòng thủ, không panic.
 - `git worktree remove` xóa vĩnh viễn tệp bị bỏ qua → luôn chuyển chúng vào quarantine trước và kiểm tra lại; còn sót → không gỡ.
 - Squash-merge làm worktree đã xong trông như "chưa merge" → 🟡, người dùng vẫn có thể dọn build output của nó.
+
+## 7. Model AI đã tải (tab "AI models")
+
+Tab **AI models** trong view Cache lập trình liệt kê từng model đã tải, thay cho một dòng "Hugging Face cache: 43 GB". Ý tưởng tham khảo từ sonbeat/kleaner (`scan_hf_models`); mã viết lại trong `nfd_devtools::models`, lệnh Tauri ở `src-tauri/src/commands/models.rs`.
+
+| Nguồn | Vị trí | Một dòng là |
+|-------|--------|-------------|
+| Hugging Face | `HF_HUB_CACHE`, `HUGGINGFACE_HUB_CACHE`, `HF_HOME\hub`, `~\.cache\huggingface\hub` | một thư mục `models--org--name` (dataset, Space có nhãn riêng) |
+| Ollama | `OLLAMA_MODELS`, `~\.ollama\models` | một manifest `manifests\<registry>\<namespace>\<model>\<tag>` |
+| LM Studio | `~\.lmstudio\models`, `~\.cache\lm-studio\models` | một thư mục `<publisher>\<repo>` |
+| GPT4All | `%LOCALAPPDATA%
+omic.ai\GPT4All` | một tệp `.gguf` / `.bin` |
+| Whisper | `~\.cache\whisper` | một tệp `.pt` |
+| PyTorch hub | `~\.cache	orch\hub\checkpoints` | một tệp |
+| Tệp lẻ | Downloads, Desktop, Documents (sâu 4 cấp) | một tệp từ 200 MB: `.gguf`, `.safetensors`, `.ckpt`; `.pt`, `.pth`, `.onnx`, `.bin` chỉ khi cạnh `config.json` hoặc nằm dưới thư mục có chữ "model" |
+
+- **Kích thước**: không theo link. Hugging Face có symlink thì snapshot chỉ là link, blob được tính một lần; không có symlink (Windows thiếu Developer Mode) thì snapshot giữ bản thật và cũng chỉ tính một lần. Ollama: mỗi `model:tag` tính manifest và các blob của riêng nó; blob mà manifest khác cũng dùng được ghi là "dùng chung với N model" và không tính vào phần giải phóng.
+- **Lần dùng cuối** chỉ là ước đoán: Hugging Face lấy thời gian mới nhất trong `refs` và `snapshots`, nơi khác lấy thời gian tệp hoặc manifest. Bộ lọc "Không dùng 3 tháng" dựa vào đó.
+- **Gỡ**: không chọn sẵn mục nào, mức 🟡. Planner → SafetyGate → Executor → quarantine (kind `ai-models`, khôi phục 7 ngày). Ollama: plan gồm manifest và chỉ những blob không manifest nào khác (đọc lại lúc lập plan) còn dùng; manifest chạy trước, mỗi blob được kiểm tra lại với các manifest còn trên đĩa ngay trước khi chuyển (`model-shared`), nên manifest nào không chuyển được thì giữ nguyên blob của nó.
+- **App đang chạy**: Ollama (`ollama.exe`, `ollama app.exe`), LM Studio, GPT4All đang chạy thì dòng bị khóa, lệnh gỡ từ chối (`app-running`) và Executor kiểm tra lại từng mục. App không bao giờ tự đóng chương trình.
+- **Bảo vệ**: đường dẫn nào SafetyGate chặn, thư mục chứa lịch sử hội thoại (`contains-history`) hay quá nhiều tệp để đo hết (`too-large`) vẫn liệt kê nhưng không chọn được.
+- **Không đếm hai lần**: đây là cùng những tệp của các dòng Hugging Face / Ollama / LM Studio ở tab Caches, chỉ tách theo model. Tổng của tab này không cộng vào Quick clean hay Health Score.

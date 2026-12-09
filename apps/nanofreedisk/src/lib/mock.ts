@@ -6,6 +6,7 @@
 import { browsersHandlers } from "./browsers/mock";
 import { cleanHandlers, mockDeleted } from "./clean/mock";
 import { devHandlers } from "./devcache/mock";
+import { modelsHandlers } from "./devcache/models/mock";
 import { dupeHandlers } from "./dupes/mock";
 import { similarHandlers } from "./similar/mock";
 import { healthHandlers } from "./health/mock";
@@ -610,6 +611,7 @@ const handlers: Record<string, (a: Record<string, any>) => unknown> = {
   ...cleanHandlers,
   ...browsersHandlers,
   ...devHandlers,
+  ...modelsHandlers,
   ...dupeHandlers,
   ...similarHandlers,
   ...healthHandlers,

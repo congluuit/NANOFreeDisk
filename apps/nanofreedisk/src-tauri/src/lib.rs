@@ -123,6 +123,7 @@ pub fn run() {
         .manage(commands::clean::CleanState::default())
         .manage(commands::devcache::DevState::default())
         .manage(commands::ai_leftovers::AiState::default())
+        .manage(commands::models::ModelsState::default())
         .manage(commands::advice::AdviceState::default())
         .manage(commands::browsers::BrowserState::default())
         .manage(commands::dupes::DupeState::default())
@@ -247,6 +248,9 @@ pub fn run() {
             commands::ai_leftovers::ai_leftovers_scan,
             commands::ai_leftovers::ai_leftovers_plan,
             commands::ai_leftovers::ai_leftovers_clean,
+            commands::models::models_scan,
+            commands::models::models_plan,
+            commands::models::models_clean,
             commands::browsers::browsers_sites,
             commands::browsers::browsers_plan,
             commands::browsers::browsers_clean,

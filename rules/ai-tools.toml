@@ -452,6 +452,19 @@ impact_vi       = "Trọng số pretrained và repo do torch.hub / torchvision t
 verified_on     = 2026-10-16
 
 [[rule]]
+id              = "openai.whisper.models"
+vendor          = "OpenAI"
+app             = "Whisper"
+category        = "ml-cache"
+platform        = ["windows", "macos", "linux"]
+paths           = ["${HOME}/.cache/whisper/*.pt"]
+level           = "caution"
+regenerates     = true
+impact          = "Speech-to-text models downloaded by openai-whisper (tiny to large-v3, up to about 3 GB each); downloaded again the next time a transcription asks for one."
+impact_vi       = "Model chuyển giọng nói thành chữ do openai-whisper tải (từ tiny tới large-v3, mỗi cái tới khoảng 3 GB); sẽ tải lại khi lần chép lời sau cần tới."
+verified_on     = 2026-12-09
+
+[[rule]]
 id              = "google.keras.cache"
 vendor          = "Google"
 app             = "Keras / TensorFlow"

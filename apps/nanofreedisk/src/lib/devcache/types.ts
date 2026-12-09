@@ -138,7 +138,7 @@ export interface StoreRun {
   journalError: string | null;
 }
 
-export type DevTab = "cache" | "ai" | "toolchains" | "repos" | "stores" | "unknown";
+export type DevTab = "cache" | "ai" | "models" | "toolchains" | "repos" | "stores" | "unknown";
 
 // ── AI leftovers (`nfd_devtools::ai_leftovers`, docs/AI_LEFTOVERS.md) ──
 

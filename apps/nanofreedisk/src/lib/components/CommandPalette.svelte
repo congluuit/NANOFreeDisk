@@ -83,6 +83,17 @@
       },
     });
     items.push({
+      key: "go-ai-models",
+      group: "go",
+      label: t("dev-tab-models"),
+      keywords: "ai models llm hugging face ollama lm studio gguf safetensors whisper",
+      icon: "package",
+      run: () => {
+        dev.tab = "models";
+        app.view = "devcache";
+      },
+    });
+    items.push({
       key: "scan-folder",
       group: "action",
       label: t("home-scan-folder"),
