@@ -6,6 +6,8 @@ Entries are generated from Conventional Commits with `git-cliff`; edit by hand o
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
 ### Added
 - **Zalo and CapCut in Junk files** (new built-in pack *Chat and video apps*): Zalo's cache, thumbnails, logs, downloaded update packages and old app versions (the newest is kept) are Safe; photos, videos and voice messages Zalo saved after you viewed them are Caution and never ticked for you, because Zalo can only download them again while its servers still keep them. Messages, the chat database, files sent to you and stickers are protected and never offered. CapCut's cache, logs and old app versions are Safe, its downloaded effects and templates Caution, and your projects are protected.
 - **Cốc Cốc** is now cleaned like the other Chromium browsers (cache, code cache, GPU and shader caches, per profile).
@@ -197,7 +199,8 @@ First preview release for Windows 10/11 (x64): branded setup, MSI, classic EXE a
 - **Drive health's administrator reads use the shared elevated helper**: if Advanced sensors or the disk monitor's file detail already started it, there is no second UAC prompt (and the other way round); the helper stays until the app closes.
 - **AI conversation history is never deleted** (PLAN §5.1): the SafetyGate protects the session / conversation folders of Claude Code and Claude Desktop, Codex, Gemini CLI, Antigravity, Copilot (VS Code and CLI), Cursor, Windsurf, Devin, ZCode, Trae, Kiro, opencode, Continue, Cline, Roo Code, Qwen Code, LM Studio and Jan, plus Aider chat logs and `.specstory` folders inside projects, against every origin — rules of any level, DevCache, Duplicates and items picked by hand — and refuses the folders that contain them. The rules that used to offer old transcripts (🟡 Claude Code / Codex sessions, Gemini CLI `tmp` and history, Copilot chat, Cursor and VS Code `workspaceStorage`, Windsurf Cascade, Continue, Cline, Roo Code) are now 🔴 Keep rules, and new Keep rules list the other agents' history in DevCache.
 
-[Unreleased]: https://github.com/congluuit/NANOFreeDisk/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/congluuit/NANOFreeDisk/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/congluuit/NANOFreeDisk/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/congluuit/NANOFreeDisk/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/congluuit/NANOFreeDisk/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/congluuit/NANOFreeDisk/compare/v0.2.0...v0.2.1
