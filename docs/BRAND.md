@@ -4,21 +4,23 @@
 
 ## Icon
 
-A disk platter seen from above, split into usage segments like a sunburst chart,
-with a white hub and a small "free space" sparkle, on a deep-navy rounded square.
-It reads as *a disk you can see inside* and stays legible at 16 px.
+Part of the NANO "N" icon family (every NANO app is a letter N told its own way).
+On a deep-navy rounded square, the left pillar of the N is a storage bar stacked with
+the file-type colors, the right pillar is the same bar empty, and the diagonal is a
+white-to-cyan sweep ending in a small sparkle: space being freed.
 
 | File | Use |
 |---|---|
-| `docs/assets/brand/icon-1024.png` | Master (transparent PNG, 1024 × 1024). Regenerate every other size from this. |
+| `docs/assets/brand/icon.svg` | Vector master (traced from the generated artwork). |
+| `docs/assets/brand/icon-1024.png` | Master PNG rendered from `icon.svg` (1024 × 1024). Regenerate every other size from this. |
 | `docs/assets/brand/icon-256.png` | README, docs |
 | `installer/icons/nanofreedisk.ico` | Windows icon: 16, 24, 32, 48, 64, 128, 256 px |
 | `apps/nanofreedisk/src-tauri/icons/*` | App/bundle icons (`pnpm tauri icon docs/assets/brand/icon-1024.png -o src-tauri/icons`, then drop `android/` and `ios/`, and re-save `icon.ico` with the sizes above) |
 | `apps/nanofreedisk/public/icon.png` | In-app logo (256 px) |
 
 The artwork was generated with an image model from an art-directed prompt (flat
-vector, Fluent-inspired, brand palette, no text), then cropped and squared. Keep the
-segment colors and proportions when editing; do not add text to the icon.
+vector, brand palette, no text), then traced to SVG.
+Keep the N geometry and the segment colors when editing; do not add text to the icon.
 
 ## Colors
 
