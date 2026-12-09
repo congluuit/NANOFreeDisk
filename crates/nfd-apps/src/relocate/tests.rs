@@ -1,7 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::sync::atomic::AtomicBool;
 
 use super::*;
 
@@ -390,7 +389,7 @@ mod windows {
         let before = snapshot(&src);
         let target = dir.path().join("E").join("ZaloData");
         let j = journal(dir.path());
-        let stop = AtomicBool::new(true);
+        let stop = std::sync::atomic::AtomicBool::new(true);
         let ctl = Control {
             cancel: Some(&stop),
             ..Control::default()
