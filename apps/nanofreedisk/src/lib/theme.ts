@@ -26,6 +26,21 @@ export const EDITABLE_TOKENS = [
   "tm-8",
   "tm-other",
   "tm-dir",
+  // Category colors (category.ts): the colored icons of junk kinds and tools, and the
+  // Quick clean bar. Non-text graphics: each keeps 3:1 against the surfaces.
+  "cat-system",
+  "cat-browser",
+  "cat-chat",
+  "cat-media",
+  "cat-dev",
+  "cat-build",
+  "cat-ai",
+  "cat-games",
+  "cat-updates",
+  "cat-duplicates",
+  "cat-files",
+  "cat-health",
+  "cat-hardware",
 ] as const;
 
 export type Token = (typeof EDITABLE_TOKENS)[number];
@@ -61,6 +76,19 @@ export const PRESETS: Record<PresetId, { label: string; dark: boolean; colors: P
       "tm-8": "#2dd4bf",
       "tm-other": "#64748b",
       "tm-dir": "#19212c",
+      "cat-system": "#f472b6",
+      "cat-browser": "#38bdf8",
+      "cat-chat": "#5b9dff",
+      "cat-media": "#fb7185",
+      "cat-dev": "#34d399",
+      "cat-build": "#fb923c",
+      "cat-ai": "#a78bfa",
+      "cat-games": "#a3e635",
+      "cat-updates": "#8b80ff",
+      "cat-duplicates": "#fbbf24",
+      "cat-files": "#94a3b8",
+      "cat-health": "#2dd4bf",
+      "cat-hardware": "#e879f9",
     },
   },
   "nano-light": {
@@ -90,6 +118,19 @@ export const PRESETS: Record<PresetId, { label: string; dark: boolean; colors: P
       "tm-8": "#14b8a6",
       "tm-other": "#94a3b8",
       "tm-dir": "#eef1f5",
+      "cat-system": "#db2777",
+      "cat-browser": "#0369a1",
+      "cat-chat": "#1d63ed",
+      "cat-media": "#e11d48",
+      "cat-dev": "#047857",
+      "cat-build": "#c2410c",
+      "cat-ai": "#7c3aed",
+      "cat-games": "#4d7c0f",
+      "cat-updates": "#5b4bd6",
+      "cat-duplicates": "#b45309",
+      "cat-files": "#64748b",
+      "cat-health": "#0f766e",
+      "cat-hardware": "#c026d3",
     },
   },
   nord: {
@@ -119,6 +160,19 @@ export const PRESETS: Record<PresetId, { label: string; dark: boolean; colors: P
       "tm-8": "#8fbcbb",
       "tm-other": "#616e88",
       "tm-dir": "#353c4a",
+      "cat-system": "#e7a3c6",
+      "cat-browser": "#88c0d0",
+      "cat-chat": "#93b4dc",
+      "cat-media": "#e49aa1",
+      "cat-dev": "#a3be8c",
+      "cat-build": "#e3a088",
+      "cat-ai": "#c9a5c2",
+      "cat-games": "#c9d99e",
+      "cat-updates": "#a7aee0",
+      "cat-duplicates": "#ebcb8b",
+      "cat-files": "#c0c8d6",
+      "cat-health": "#8fbcbb",
+      "cat-hardware": "#d3a6e0",
     },
   },
   solarized: {
@@ -148,6 +202,19 @@ export const PRESETS: Record<PresetId, { label: string; dark: boolean; colors: P
       "tm-8": "#93a1a1",
       "tm-other": "#a8a497",
       "tm-dir": "#efe8d3",
+      "cat-system": "#c9307c",
+      "cat-browser": "#1f78b4",
+      "cat-chat": "#2a63b8",
+      "cat-media": "#cc2f2d",
+      "cat-dev": "#4f7a00",
+      "cat-build": "#bf4a15",
+      "cat-ai": "#6c5fc4",
+      "cat-games": "#6b7d00",
+      "cat-updates": "#5a5fb8",
+      "cat-duplicates": "#9a6f00",
+      "cat-files": "#5d6f76",
+      "cat-health": "#1d8a82",
+      "cat-hardware": "#a13aa8",
     },
   },
   "high-contrast": {
@@ -177,6 +244,19 @@ export const PRESETS: Record<PresetId, { label: string; dark: boolean; colors: P
       "tm-8": "#cccccc",
       "tm-other": "#808080",
       "tm-dir": "#000000",
+      "cat-system": "#ff66cc",
+      "cat-browser": "#33ccff",
+      "cat-chat": "#66a3ff",
+      "cat-media": "#ff6680",
+      "cat-dev": "#33ff99",
+      "cat-build": "#ff9933",
+      "cat-ai": "#cc99ff",
+      "cat-games": "#ccff33",
+      "cat-updates": "#9999ff",
+      "cat-duplicates": "#ffcc00",
+      "cat-files": "#cccccc",
+      "cat-health": "#33ffdd",
+      "cat-hardware": "#ff66ff",
     },
   },
 };
@@ -236,6 +316,14 @@ export function paletteVars(colors: Palette, dark: boolean): Record<string, stri
     all[`${r}-ink`] = ensureContrast(colors[r], soft, 4.5);
   }
   all["accent-ink"] = ensureContrast(colors.accent, all["accent-soft"], 4.5);
+  // category icons: a soft tint for the badge and an ink that keeps 3:1 on it (and so
+  // on the surface), whatever a Custom theme sets
+  for (const k of EDITABLE_TOKENS) {
+    if (!k.startsWith("cat-")) continue;
+    const soft = mix(colors[k], colors.surface, dark ? 0.16 : 0.12);
+    all[`${k}-soft`] = soft;
+    all[`${k}-ink`] = ensureContrast(colors[k], soft, 3);
+  }
   all["tm-rest"] = mix(colors["tm-other"], colors.bg, 0.45);
   all["tm-link"] = mix(colors["text-muted"], colors.bg, 0.35);
   all["tm-border"] = dark ? mix("#000000", colors.bg, 0.35) : mix("#ffffff", colors.bg, 0.6);

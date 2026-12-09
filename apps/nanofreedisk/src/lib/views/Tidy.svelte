@@ -136,7 +136,7 @@
     <div class="panel block">
       <h2>
         <GroupCheck items={selItems} group="empty" {picked} onchange={setPicked} expert={expert()} name={t("tidy-empty-title")} />
-        <Icon name="folder" size={18} />{t("tidy-empty-title")}
+        <Icon name="folder" size={18} tone="files" />{t("tidy-empty-title")}
       </h2>
       {#if empty}
         <p class="muted small">{t("tidy-empty-summary", { count: empty.matched, total: empty.totalDirs })} {t("tidy-empty-clutter-hint")}</p>
@@ -153,7 +153,7 @@
     <div class="panel block">
       <h2>
         <GroupCheck items={selItems} group="zero" {picked} onchange={setPicked} expert={expert()} name={t("tidy-zero-title")} />
-        <Icon name="file" size={18} />{t("tidy-zero-title")}
+        <Icon name="file" size={18} tone="files" />{t("tidy-zero-title")}
       </h2>
       {#if zero}
         <p class="muted small">{t("tidy-zero-summary", { count: zero.matched })} {t("tidy-zero-hint")}</p>
@@ -170,7 +170,7 @@
     <div class="panel block">
       <h2>
         <GroupCheck items={selItems} group="links" {picked} onchange={setPicked} expert={expert()} name={t("tidy-links-title")} />
-        <Icon name="link" size={18} />{t("tidy-links-title")}
+        <Icon name="link" size={18} tone="files" />{t("tidy-links-title")}
       </h2>
       {#if checking}
         <p class="muted small">{t("tidy-links-checking")}</p>
@@ -191,7 +191,7 @@
     {#if expert()}
       <div class="panel block">
         <h2>
-          <Icon name="link" size={18} />{t("tidy-junctions-title")}
+          <Icon name="link" size={18} tone="files" />{t("tidy-junctions-title")}
         </h2>
         {#if junctions}
           <p class="muted small">{t("tidy-junctions-summary", { checked: junctions.checked })}</p>

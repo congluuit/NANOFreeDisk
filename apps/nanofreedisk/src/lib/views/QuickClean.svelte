@@ -15,7 +15,9 @@
   import { ROW_COLOR, allState, found, fromUnits, isRecommended, pickedUnits, pieceOn, rowPick, segments, selectEverything, splitSize, units, type Segment, type Selection } from "../quick/select";
   import { askClean, emptyBin, openTool, quick, resetTicks, runQuick, scanAll, setSelection, stopQuick, stopScan, toggleTick, togglePick } from "../quick/state.svelte";
   import ConfirmDialog from "../components/ConfirmDialog.svelte";
+  import { QUICK_ROW, TONE_ICON } from "../category";
   import Icon from "../components/Icon.svelte";
+  import IconBadge from "../components/IconBadge.svelte";
   import SelectionBar from "../components/SelectionBar.svelte";
 
   const loc = $derived(intlLocale());
@@ -40,20 +42,6 @@
   const GROUPS: Group[] = ["safe", "look", "info"];
   const rowsOf = (g: Group) => quick.rows.filter((r) => r.group === g);
 
-  const ICON: Record<RowId, string> = {
-    junk: "trash",
-    dev: "devcache",
-    advice: "analyze",
-    empty: "folder",
-    links: "link",
-    "junk-caution": "alert",
-    dupes: "duplicates",
-    large: "drive",
-    more: "zoom",
-    bin: "trash",
-    guide: "shield",
-    admin: "lock",
-  };
   /** Where "Review" leads. */
   const REVIEW: Partial<Record<RowId, "duplicates" | "oldlarge" | "analyze">> = { dupes: "duplicates", large: "oldlarge", more: "analyze" };
 
@@ -392,7 +380,7 @@
       {:else}
         <span class="pick"></span>
       {/if}
-      <span class="ric {r.group}"><Icon name={ICON[r.id]} size={18} /></span>
+      <IconBadge tone={QUICK_ROW[r.id].tone} icon={QUICK_ROW[r.id].icon} box={36} />
       <div class="what">
         <strong>{t(`quick-row-${r.id}`)}</strong>
         <span class="muted small">{rowSub(r)}</span>
@@ -437,10 +425,14 @@
             {#if split && key != null}
               <label class="line-pick">
                 <input type="checkbox" data-quick-piece={key} checked={pieceOn(r, key, sel)} onchange={() => togglePick(r.id, key)} />
+                {#if d.tone}<Icon name={TONE_ICON[d.tone]} size={15} tone={d.tone} />{/if}
                 <span class="ellipsis" title={d.label}>{detailLabel(d)}</span>
               </label>
             {:else}
-              <span class="ellipsis" class:mono={!d.group && (r.id === "empty" || r.id === "links")} title={d.label}>{detailLabel(d)}</span>
+              <span class="line-name">
+                {#if d.tone}<Icon name={TONE_ICON[d.tone]} size={15} tone={d.tone} />{/if}
+                <span class="ellipsis" class:mono={!d.group && (r.id === "empty" || r.id === "links")} title={d.label}>{detailLabel(d)}</span>
+              </span>
             {/if}
             {#if d.ruleId}
               {@const rule = d.ruleId}
@@ -808,22 +800,11 @@
     height: 16px;
     accent-color: var(--accent);
   }
-  .ric {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    color: var(--text-muted);
-  }
-  .ric.safe {
-    background: var(--risk-safe-soft);
-    color: var(--risk-safe-ink);
-  }
-  .ric.look {
-    background: var(--risk-caution-soft);
-    color: var(--risk-caution-ink);
+  .line-name {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
   }
   .what {
     display: flex;

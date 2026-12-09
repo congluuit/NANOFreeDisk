@@ -11,6 +11,7 @@
   import { app, askDelete, expert, fail, oldLargeOptions } from "../state.svelte";
   import CliHint from "../components/CliHint.svelte";
   import ContextMenu, { type MenuItem } from "../components/ContextMenu.svelte";
+  import { OLD_LARGE_LIST } from "../category";
   import Icon from "../components/Icon.svelte";
   import ItemTable from "../components/ItemTable.svelte";
   import SafetyNote from "../components/SafetyNote.svelte";
@@ -20,11 +21,7 @@
   import type { Located, OldLargeRows, SearchRows } from "../types";
 
   type List = "large" | "stale" | "installers";
-  const LISTS: { id: List; icon: string }[] = [
-    { id: "large", icon: "drive" },
-    { id: "stale", icon: "refresh" },
-    { id: "installers", icon: "export" },
-  ];
+  const LISTS: List[] = ["large", "stale", "installers"];
   const GB = [0.5, 1, 2, 5, 10, 20, 50];
   const YEARS = [0.5, 1, 2, 3, 5];
   const MIN_MB = [10, 50, 100, 500, 1024];
@@ -118,10 +115,10 @@
     </header>
 
     <div class="tabs" role="tablist">
-      {#each LISTS as l (l.id)}
+      {#each LISTS.map((id) => ({ id, ...OLD_LARGE_LIST[id] })) as l (l.id)}
         {@const r = data?.[l.id]}
         <button role="tab" class="tab card" class:on={list === l.id} aria-selected={list === l.id} onclick={() => (list = l.id)} title={t(`ol-${l.id}-hint`, { size: fmtGb(app.settings.largeGb), age: fmtYears(app.settings.staleYears), days: app.settings.installerDays })}>
-          <span class="label"><Icon name={l.icon} size={15} />{t(`ol-${l.id}-title`)}</span>
+          <span class="label"><Icon name={l.icon} size={15} tone={l.tone} />{t(`ol-${l.id}-title`)}</span>
           <span class="value"><b>{r ? formatSize(r.matchedOnDisk, loc) : "-"}</b><span class="muted">{r ? t("ol-files", { count: r.matched }) : ""}</span></span>
         </button>
       {/each}

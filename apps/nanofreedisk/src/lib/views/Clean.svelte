@@ -17,7 +17,9 @@
   import CliHint from "../components/CliHint.svelte";
   import ConfirmTotals from "../components/ConfirmTotals.svelte";
   import GroupCheck from "../components/GroupCheck.svelte";
+  import { TONE_ICON, packTone, ruleTone } from "../category";
   import Icon from "../components/Icon.svelte";
+  import IconBadge from "../components/IconBadge.svelte";
   import RemoveConfirm from "../components/RemoveConfirm.svelte";
   import RunResult from "../components/RunResult.svelte";
   import SafetyNote from "../components/SafetyNote.svelte";
@@ -184,19 +186,23 @@
     {/if}
 
     {#each packs as p (p.id)}
+      {@const pTone = packTone(p.id, p.rules.map((r) => r.category))}
       <div class="panel pack">
         <h2>
           <GroupCheck items={selItems} group={p.id} picked={picked} onchange={setPicked} expert={expert()} name={p.name} busy={!!clean.running} />
+          <IconBadge tone={pTone} size={17} box={32} />
           <span class="grow">{p.name}</span><span class="muted num">{formatSize(p.bytes, loc)}</span>
         </h2>
         <ul class="rules">
           {#each p.rules as r (r.ruleId)}
+            {@const tone = ruleTone(r.category, r.packId)}
             <li class="rule {levelOf(r)}">
               <label class="pick" title={t("clean-pick-hint")}>
                 <input type="checkbox" data-rule-check={r.ruleId} checked={picked.includes(r.ruleId)} onchange={() => toggle(r.ruleId)} disabled={!!clean.running} />
               </label>
               <div class="what">
                 <div class="name">
+                  {#if tone !== pTone}<Icon name={TONE_ICON[tone]} size={15} {tone} />{/if}
                   <strong>{r.app}</strong><span class="muted small">{r.vendor}</span>
                   <span class="tag {levelOf(r)}">{levelLabel(r)}</span>
                   {#if r.admin}

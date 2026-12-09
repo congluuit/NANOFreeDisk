@@ -15,6 +15,7 @@
   import CliHint from "../CliHint.svelte";
   import ConfirmTotals from "../ConfirmTotals.svelte";
   import GroupCheck from "../GroupCheck.svelte";
+  import { PROGRAM_JUNK } from "../../category";
   import Icon from "../Icon.svelte";
   import SelectionBar from "../SelectionBar.svelte";
 
@@ -81,7 +82,7 @@
               />
               <span class="pg-badge {i.blocked ? 'blocked' : i.level}">{i.blocked ? t("pg-left-blocked") : t(`clean-level-${i.level}`)}</span>
               <div class="what">
-                <span><b>{t(`pg-junk-what-${i.what}`)}</b> <span class="mono muted path">{rel(g.folder, i.path)}</span></span>
+                <span class="kind"><Icon name={PROGRAM_JUNK[i.kind].icon} size={14} tone={PROGRAM_JUNK[i.kind].tone} /><b>{t(`pg-junk-what-${i.what}`)}</b> <span class="mono muted path">{rel(g.folder, i.path)}</span></span>
                 <span class="muted pg-small">{i.blocked ? reasonText(i.blocked) : t(`pg-junk-impact-${i.kind}`)}</span>
               </div>
               <span class="pg-num">{formatSize(i.bytes, loc)}</span>
@@ -172,6 +173,10 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+  }
+  .kind :global(svg) {
+    margin-right: 6px;
+    vertical-align: -2px;
   }
   .path {
     font-size: 0.86em;

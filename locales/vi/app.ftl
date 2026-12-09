@@ -245,6 +245,19 @@ token-tm-7 = Treemap: tài liệu
 token-tm-8 = Treemap: dữ liệu
 token-tm-other = Treemap: khác
 token-tm-dir = Treemap: khung thư mục
+token-cat-system = Nhóm: hệ thống Windows
+token-cat-browser = Nhóm: trình duyệt
+token-cat-chat = Nhóm: ứng dụng chat
+token-cat-media = Nhóm: ứng dụng ảnh và video
+token-cat-dev = Nhóm: công cụ lập trình
+token-cat-build = Nhóm: file build
+token-cat-ai = Nhóm: công cụ và model AI
+token-cat-games = Nhóm: game và đồ họa
+token-cat-updates = Nhóm: chương trình và bộ cài
+token-cat-duplicates = Nhóm: file trùng
+token-cat-files = Nhóm: file và thư mục
+token-cat-health = Nhóm: sức khỏe ổ đĩa
+token-cat-hardware = Nhóm: phần cứng
 
 ## Bảng lệnh (Ctrl+K)
 

@@ -55,11 +55,31 @@
     data: "M5 6c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",
     chat: "M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5zM8 9h8M8 12h5",
     grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+    // category glyphs (category.ts)
+    globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.5 9h17M3.5 15h17M12 3c-2.4 2.5-3.6 5.5-3.6 9s1.2 6.5 3.6 9M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9",
+    film: "M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4",
+    hammer: "M10.5 6.5 14 3l6 6-3.5 3.5zM13.2 9.8 4.5 18.5a1.4 1.4 0 0 0 2 2l8.7-8.7",
+    brain: "M12 5.5a3 3 0 0 0-5.6-.9A3 3 0 0 0 4.3 9 3.2 3.2 0 0 0 4.6 15a3 3 0 0 0 2.6 4.1A3 3 0 0 0 12 19.5zM12 5.5a3 3 0 0 1 5.6-.9A3 3 0 0 1 19.7 9a3.2 3.2 0 0 1-.3 6 3 3 0 0 1-2.6 4.1 3 3 0 0 1-4.8.4M12 5.5v14M8 9.5a2 2 0 0 0 2 2M16 9.5a2 2 0 0 1-2 2M8.5 15.5H10M15.5 15.5H14",
+    gamepad: "M7.5 7h9a4.5 4.5 0 0 1 4.4 5.3l-.7 4a2.6 2.6 0 0 1-4.5 1.3L14 16h-4l-1.7 1.6a2.6 2.6 0 0 1-4.5-1.3l-.7-4A4.5 4.5 0 0 1 7.5 7zM8 10v4M6 12h4M15.5 11h.01M17.5 13h.01",
+    package: "M4 7.5 12 3.5l8 4v9l-8 4-8-4zM4 7.5l8 4 8-4M12 11.5v9M8 5.5l8 4v3",
   };
 </script>
 
 <script lang="ts">
-  let { name, size = 18, title = "" }: { name: string; size?: number; title?: string } = $props();
+  import { toneVar, type Tone } from "../category";
+
+  let {
+    name,
+    size = 18,
+    title = "",
+    tone = null,
+  }: {
+    name: string;
+    size?: number;
+    title?: string;
+    /** Paint the glyph in a category color (category.ts); none keeps `currentColor`. */
+    tone?: Tone | null;
+  } = $props();
 </script>
 
 <svg
@@ -74,7 +94,8 @@
   aria-hidden={title ? undefined : "true"}
   role={title ? "img" : undefined}
   aria-label={title || undefined}
-  style="flex: none"
+  style:flex="none"
+  style:color={tone ? `var(${toneVar(tone)}-ink)` : undefined}
 >
   <path d={PATHS[name] ?? PATHS.file} />
 </svg>

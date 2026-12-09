@@ -28,7 +28,9 @@
   import { cancelMove, checkPlan, loadZalo, revealPath, runMove, zl } from "../zalo/state.svelte";
   import type { FolderKind, FolderOutcome, Issue, ZaloFolder } from "../zalo/types";
   import ConfirmDialog from "../components/ConfirmDialog.svelte";
+  import { ZALO_FOLDER } from "../category";
   import Icon from "../components/Icon.svelte";
+  import IconBadge from "../components/IconBadge.svelte";
   import StatCard from "../components/StatCard.svelte";
 
   const loc = $derived(intlLocale());
@@ -236,6 +238,7 @@
             </div>
             <div class="body">
               <div class="line">
+                <IconBadge tone={ZALO_FOLDER[f.kind].tone} icon={ZALO_FOLDER[f.kind].icon} size={15} box={26} />
                 <strong>{name(f.kind)}</strong>
                 {#if f.placement === "linked"}
                   <span class="tag safe" title={linkHint(f)}><Icon name="link" size={12} />{t("zl-moved-to", { drive: driveLetter(f.drive) })}</span>

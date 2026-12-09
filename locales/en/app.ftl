@@ -245,6 +245,19 @@ token-tm-7 = Treemap: documents
 token-tm-8 = Treemap: data
 token-tm-other = Treemap: other
 token-tm-dir = Treemap: folder frame
+token-cat-system = Category: Windows system
+token-cat-browser = Category: browsers
+token-cat-chat = Category: chat apps
+token-cat-media = Category: photo and video apps
+token-cat-dev = Category: developer tools
+token-cat-build = Category: build output
+token-cat-ai = Category: AI tools and models
+token-cat-games = Category: games and graphics
+token-cat-updates = Category: programs and installers
+token-cat-duplicates = Category: duplicate files
+token-cat-files = Category: files and folders
+token-cat-health = Category: drive health
+token-cat-hardware = Category: hardware
 
 ## Command palette (Ctrl+K)
 

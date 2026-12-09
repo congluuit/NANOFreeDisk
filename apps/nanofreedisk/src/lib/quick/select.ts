@@ -4,6 +4,7 @@
 // recommended" and the shared selection bar. Ticking never runs anything: the
 // confirmation and each tool's own Planner, SafetyGate and Executor still decide.
 
+import { QUICK_ROW, toneVar } from "../category.ts";
 import type { SelItem } from "../selection.ts";
 import { PATH_SOURCES, chosen, defaultTicks, pieceId, totals, type Row, type RowId } from "./model.ts";
 
@@ -143,15 +144,12 @@ export function segments(rows: Row[], sel: Selection): Segment[] {
   });
 }
 
-/** Theme token of each tickable row's color (the bar segment and the row's swatch). */
-export const ROW_COLOR: Partial<Record<RowId, string>> = {
-  junk: "--tm-3",
-  dev: "--tm-2",
-  advice: "--tm-1",
-  empty: "--tm-8",
-  links: "--tm-5",
-  "junk-caution": "--tm-4",
-};
+/** Theme token of each row's color: its category (category.ts), so the bar segment,
+ * the row's swatch and the row's icon share one color. Rows without a category have
+ * none. */
+export const ROW_COLOR: Partial<Record<RowId, string>> = Object.fromEntries(
+  Object.entries(QUICK_ROW).flatMap(([id, r]) => (r.tone ? [[id, toneVar(r.tone)]] : [])),
+);
 
 /** A formatted size split into the figure and the unit ("21.9 GB" to "21.9", "GB"). */
 export function splitSize(text: string): { value: string; unit: string } {

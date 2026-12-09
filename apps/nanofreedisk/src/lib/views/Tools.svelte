@@ -6,7 +6,9 @@
   import { toolCards, type ToolCard } from "../nav";
   import { currentOs, viewAvailable } from "../platform";
   import { app } from "../state.svelte";
+  import { TOOL_TONE } from "../category";
   import Icon from "../components/Icon.svelte";
+  import IconBadge from "../components/IconBadge.svelte";
 
   const os = $derived(currentOs(app.info?.os));
   const cards = $derived(toolCards((v) => viewAvailable(os, v)));
@@ -40,7 +42,7 @@
           {#each s.cards as c (c.id)}
             <li>
               <button class="tool card" data-view={c.id} onclick={() => (app.view = c.id)}>
-                <span class="ic"><Icon name={c.icon} size={22} /></span>
+                <IconBadge tone={TOOL_TONE[c.id] ?? null} icon={c.icon} size={22} box={42} />
                 <span class="text">
                   <strong>{t(c.label)}</strong>
                   <span class="muted small">{t(c.when)}</span>
@@ -107,6 +109,8 @@
   .quick > :global(svg:last-child) {
     color: var(--text-muted);
   }
+  /* Quick clean is the app's main action: it keeps the accent, the tools their
+     category colors */
   .ic {
     flex: none;
     display: grid;
@@ -114,11 +118,8 @@
     width: 42px;
     height: 42px;
     border-radius: 11px;
-    background: var(--surface-2);
-    color: var(--accent-ink);
-  }
-  .quick .ic {
     background: var(--accent-soft);
+    color: var(--accent-ink);
   }
   .text {
     display: flex;

@@ -4,6 +4,7 @@
 // tools run in. Nothing here deletes anything: every row is carried out by the tool
 // it comes from, through Planner, SafetyGate and Executor.
 
+import { ruleTone, type Tone } from "../category.ts";
 import type { CleanScan, OperationResult, RuleSummary } from "../clean/types";
 import type { DevCacheReport, DevRule } from "../devcache/types";
 import type { DupeReport } from "../dupes/types";
@@ -124,6 +125,8 @@ export interface Detail {
   ruleId?: string;
   /** The piece of the row this line is (it can be ticked on its own). */
   pick?: string;
+  /** Category of a rule's line (its colored icon). */
+  tone?: Tone;
 }
 
 /** A part of a tickable row that can be ticked on its own: one rule of a rule walk,
@@ -207,7 +210,7 @@ export function insideAny(path: string, prefixes: string[]): boolean {
  * 7 days). AI agent folders (git) and Recycle Bin moves stay in their own views. */
 const QUICK_ACTIONS = ["clean", "quarantine"];
 
-const junkDetail = (r: RuleSummary): Detail => ({ label: r.app, bytes: r.bytes });
+const junkDetail = (r: RuleSummary): Detail => ({ label: r.app, bytes: r.bytes, tone: ruleTone(r.category, r.packId) });
 const rulePiece = (r: RuleSummary): Piece => ({ key: r.ruleId, bytes: r.bytes, skipBytes: r.running.length ? r.bytes : 0, count: r.files, running: uniq(r.running), ids: [] });
 const runningOf = (rules: RuleSummary[]): string[] => uniq(rules.flatMap((r) => r.running));
 const skipOf = (rules: RuleSummary[]): number => sum(rules.filter((r) => r.running.length > 0), (r) => r.bytes);

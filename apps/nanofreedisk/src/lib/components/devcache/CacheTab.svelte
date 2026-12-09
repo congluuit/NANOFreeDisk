@@ -13,7 +13,9 @@
   import CliHint from "../CliHint.svelte";
   import ConfirmTotals from "../ConfirmTotals.svelte";
   import GroupCheck from "../GroupCheck.svelte";
+  import { TONE_ICON, packTone, ruleTone } from "../../category";
   import Icon from "../Icon.svelte";
+  import IconBadge from "../IconBadge.svelte";
   import SelectionBar from "../SelectionBar.svelte";
   import StatCard from "../StatCard.svelte";
 
@@ -115,12 +117,14 @@
   {#each vendors as v, i (v.vendor)}
     {@const isOpen = open.includes(v.vendor) !== i < 3}
     {@const vSafe = vendorSafe(v)}
+    {@const vTone = packTone("", v.apps.flatMap((a) => [...a.rules, ...a.kept].map((r) => r.category)))}
     <div class="card dc-card vendor" class:over={v.overThreshold} data-vendor={v.vendor}>
       <div class="dc-row head">
         <GroupCheck items={selItems} group={v.vendor} picked={picked} onchange={setPicked} expert={expert()} name={v.vendor} busy={!!dev.running} />
         <button class="btn ghost icon" onclick={() => toggleOpen(v.vendor)} aria-expanded={isOpen} aria-label={v.vendor}>
           <span class="chev" class:open={isOpen}><Icon name="chevron" size={16} /></span>
         </button>
+        <IconBadge tone={vTone} size={16} box={30} />
         <h2>{v.vendor}</h2>
         <b class="num">{formatSize(v.bytes, loc)}</b>
         {#if v.safeBytes}<span class="dc-badge safe">{t("dev-safe-part", { size: formatSize(v.safeBytes, loc) })}</span>{/if}
@@ -136,9 +140,10 @@
       {#if isOpen}
         {#each v.apps as a (a.app)}
           {@const rules = visible(a.rules)}
+          {@const aTone = ruleTone([...a.rules, ...a.kept][0]?.category)}
           {#if rules.length || a.kept.length}
             <div class="app">
-              <h3>{a.app}<span class="muted num">{formatSize(a.bytes, loc)}</span></h3>
+              <h3>{#if aTone !== vTone}<Icon name={TONE_ICON[aTone]} size={15} tone={aTone} />{/if}{a.app}<span class="muted num">{formatSize(a.bytes, loc)}</span></h3>
               <ul class="dc-list">
                 {#each rules as r (r.ruleId)}
                   <li class="dc-item" data-rule={r.ruleId}>
@@ -282,9 +287,13 @@
   }
   .app h3 {
     display: flex;
-    justify-content: space-between;
+    gap: 6px;
+    align-items: center;
     margin: 6px 0 2px;
     font-size: 0.98em;
+  }
+  .app h3 .num {
+    margin-left: auto;
   }
   .impact {
     margin: 4px 0 0;
