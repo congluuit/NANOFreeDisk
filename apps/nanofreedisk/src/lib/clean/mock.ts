@@ -78,6 +78,21 @@ function reset(): void {
       running: ["msedge.exe"],
     }),
     rule("gpu.nvidia.shader-cache", "gpu-shader-cache", "GPU driver", "NVIDIA", "safe", 101 * MB, 164),
+    // Zalo (the Zalo view picks these `zalo.*` rules)
+    ...[
+      ["zalo.cache", "safe", 412 * MB, 5210],
+      ["zalo.thumbnails", "safe", 236 * MB, 8120],
+      ["zalo.logs", "safe", 38 * MB, 64],
+      ["zalo.update-package", "safe", 182 * MB, 1],
+      ["zalo.old-versions", "safe", 1.2 * GB, 4100],
+      ["zalo.viewed-media", "caution", 15.5 * GB, 18400],
+    ].map(([id, level, bytes, files]) =>
+      rule(id as string, "chat-apps", "Zalo", "VNG", level as RuleSummary["level"], bytes as number, files as number, {
+        requiresClosed: ["Zalo.exe"],
+        impact: level === "safe" ? "Zalo makes it again or no longer needs it. Chats and the files you saved stay." : "Photos and videos you already opened in chats. They download again when you open them, while the sender still keeps them.",
+        impactVi: level === "safe" ? "Zalo tự tạo lại hoặc không cần nữa. Tin nhắn và tệp bạn đã lưu vẫn còn." : "Ảnh và video bạn đã mở trong cuộc trò chuyện. Mở lại sẽ tải về lần nữa, nếu người gửi vẫn còn giữ.",
+      }),
+    ),
     rule("anthropic.claude-code.file-history", "ai-tools", "Claude Code", "Anthropic", "caution", 380 * MB, 920),
   ];
 }

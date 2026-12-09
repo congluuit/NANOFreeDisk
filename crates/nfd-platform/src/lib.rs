@@ -9,6 +9,7 @@
 //! Phase 5 adds [`io`] (low-priority sequential reads for the duplicate finder) and
 //! [`link`] (hard links and ReFS block clones that replace duplicates); the
 //! uninstaller adds [`registry`] (program entries, leftover keys and their backups).
+//! Moving a folder to another drive adds [`junction`] (directory junctions).
 //! macOS (docs/MACOS.md) adds the Trash, mounted volumes, APFS clones and iCloud
 //! "dataless" files to the same modules.
 
@@ -16,6 +17,7 @@ pub mod appearance;
 pub mod elevation;
 pub mod fsinfo;
 pub mod io;
+pub mod junction;
 pub mod link;
 pub mod locks;
 pub mod owner;

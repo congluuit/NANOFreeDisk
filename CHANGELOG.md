@@ -6,6 +6,17 @@ Entries are generated from Conventional Commits with `git-cliff`; edit by hand o
 
 ## [Unreleased]
 
+### Added
+- **Zalo and CapCut in Junk files** (new built-in pack *Chat and video apps*): Zalo's cache, thumbnails, logs, downloaded update packages and old app versions (the newest is kept) are Safe; photos, videos and voice messages Zalo saved after you viewed them are Caution and never ticked for you, because Zalo can only download them again while its servers still keep them. Messages, the chat database, files sent to you and stickers are protected and never offered. CapCut's cache, logs and old app versions are Safe, its downloaded effects and templates Caution, and your projects are protected.
+- **Cốc Cốc** is now cleaned like the other Chromium browsers (cache, code cache, GPU and shader caches, per profile).
+- **Folders moved to another drive are cleaned where they live now**: when a folder such as `ZaloData` was moved to another drive and replaced by a link of the same name, Junk files follows the link and cleans the real folder. A link that points to a folder with a different name is still never followed.
+- **Last opened** (Programs): each program shows when it was last opened, read from what Windows itself records, and a new filter **Not opened for 2 months** with a sort **Least used first** help find programs you no longer use. Programs that need care or cannot be uninstalled are never in that filter.
+- **Zalo** (Tools): how much space Zalo takes and where, split into messages, photos, videos, files, caches and app versions, with each folder marked as on the Windows drive or already moved to another drive (also when it was moved by hand with a link). **Move to another drive** copies ZaloData, ZaloPC, the app and its updater to a drive you pick, checks every file against the original, leaves a link in the old place so Zalo opens as before, and only then deletes the copy on the Windows drive. Zalo must be closed; cancelling or any error puts the folder back, and a move cut short by a crash is finished or undone the next time the page opens. **Back to C:** does the reverse. The page also cleans Zalo's cache, logs, update packages and older versions through Junk files (to the quarantine), and shows the Received files folder without touching it. See `docs/ZALO.md`.
+
+### Changed
+- **Quick clean shows what you are about to free**: one large total of what is ticked, a bar that splits it by group, **Select all** and **Back to recommended**, and a tick box for every item inside a group, so you can take one part of Junk files without the rest. A bar at the bottom keeps the count and the **Clean** button in view while you scroll.
+- **Home marks a drive that is almost full**: its free space and percentage left turn to the warning colour with an alert sign.
+
 ## [0.4.0] - 2026-11-13
 
 A cleaner you can hand to a beginner: one Quick clean button, a short menu, one place to get things back, and the leftovers other cleaners skip.

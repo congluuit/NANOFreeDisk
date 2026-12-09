@@ -10,6 +10,8 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
+# verifying a moved folder (relocate), as the duplicate finder hashes
+blake3 = { workspace = true }
 nfd-core = { workspace = true }
 nfd-platform = { workspace = true }
 nfd-rules = { workspace = true }

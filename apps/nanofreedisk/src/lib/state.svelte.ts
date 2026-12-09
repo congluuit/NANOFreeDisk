@@ -6,7 +6,7 @@ import { i18n, systemLocale, t, type Locale } from "./i18n.svelte";
 import { DEFAULT_THEME, type ThemeSettings } from "./theme";
 import type { AppInfo, Filter, Finished, OldLargeOptions, Progress, SearchRows, Summary, Volume } from "./types";
 
-export type View = "home" | "analyze" | "oldlarge" | "tidy" | "clean" | "activity" | "hardware" | "devcache" | "duplicates" | "monitor" | "health" | "programs" | "startup" | "settings" | "quick" | "tools";
+export type View = "home" | "analyze" | "oldlarge" | "tidy" | "clean" | "activity" | "hardware" | "devcache" | "duplicates" | "monitor" | "health" | "programs" | "startup" | "zalo" | "settings" | "quick" | "tools";
 export type Viz = "treemap" | "sunburst";
 /** Analyze → Explorer: the map (`viz`) or the folder list. */
 export type ExplorerLens = "map" | "folders";

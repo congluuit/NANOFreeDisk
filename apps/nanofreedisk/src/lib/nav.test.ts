@@ -9,7 +9,7 @@ import { viewAvailable } from "./platform.ts";
 import type { View } from "./state.svelte.ts";
 
 const flat = (entries: NavEntry[]): View[] => entries.flatMap((e) => (isGroup(e) ? e.items.map((i) => i.id) : [e.id]));
-const ALL: View[] = ["home", "analyze", "oldlarge", "tidy", "clean", "activity", "hardware", "devcache", "duplicates", "monitor", "health", "programs", "startup", "settings", "quick", "tools"];
+const ALL: View[] = ["home", "analyze", "oldlarge", "tidy", "clean", "activity", "hardware", "devcache", "duplicates", "monitor", "health", "programs", "startup", "zalo", "settings", "quick", "tools"];
 
 test("Simple mode shows the short sidebar", () => {
   assert.deepEqual(flat(sidebar("simple", () => true)), ["home", "quick", "analyze", "tools"]);
@@ -49,7 +49,7 @@ test("in Simple mode a tool lights up Tools", () => {
 test("nav labels and tool sentences exist in both languages", () => {
   const keys = (lang: string) => {
     const out = new Set<string>();
-    for (const f of ["app.ftl", "quick.ftl", "clean.ftl", "programs.ftl", "startup.ftl", "hwmon.ftl"]) {
+    for (const f of ["app.ftl", "quick.ftl", "clean.ftl", "programs.ftl", "startup.ftl", "hwmon.ftl", "zalo.ftl"]) {
       for (const line of readFileSync(new URL(`../../../../locales/${lang}/${f}`, import.meta.url), "utf8").split(/\r?\n/)) {
         const m = /^([a-z][\w-]*)\s*=/.exec(line);
         if (m) out.add(m[1]);

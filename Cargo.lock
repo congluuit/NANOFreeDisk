@@ -3214,6 +3214,7 @@ dependencies = [
 name = "nfd-apps"
 version = "0.4.0"
 dependencies = [
+ "blake3",
  "nfd-core",
  "nfd-platform",
  "nfd-rules",

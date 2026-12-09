@@ -52,6 +52,7 @@
       ["duplicates", "nav-duplicates", "duplicates"],
       ["programs", "nav-programs", "apps"],
       ["startup", "nav-startup", "power"],
+      ["zalo", "nav-zalo", "chat"],
       ["monitor", "nav-monitor", "monitor"],
       ["health", "nav-health", "health"],
       ["settings", "nav-settings", "settings"],

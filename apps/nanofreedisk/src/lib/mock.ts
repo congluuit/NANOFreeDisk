@@ -16,6 +16,7 @@ import { monitorHandlers } from "./monitor/mock";
 import { programsHandlers, setProgramsEmit } from "./programs/mock";
 import { recycleBinHandlers } from "./recyclebin/mock";
 import { startupHandlers } from "./startup/mock";
+import { setZaloEmit, zaloHandlers } from "./zalo/mock";
 import { scheduleHandlers, setScheduleRecorder } from "./schedule/mock";
 
 interface E {
@@ -281,6 +282,7 @@ let scanTimer: ReturnType<typeof setInterval> | undefined;
 const listeners = new Map<string, Set<(p: unknown) => void>>();
 const emit = (event: string, payload: unknown) => listeners.get(event)?.forEach((cb) => cb(payload));
 setProgramsEmit(emit);
+setZaloEmit(emit);
 setScheduleRecorder((kind, items, mode) => {
   mockDeleted(kind, items, mode);
   emit("schedule-cleaned", { freed: items.reduce((s, i) => s + i.bytes, 0) });
@@ -614,6 +616,7 @@ const handlers: Record<string, (a: Record<string, any>) => unknown> = {
   ...programsHandlers,
   ...recycleBinHandlers,
   ...startupHandlers,
+  ...zaloHandlers,
   ...scheduleHandlers,
   app_info: () => ({ version: "0.1.0-mock", os: "browser", accent: "#0078d4" }),
   list_volumes: () => [

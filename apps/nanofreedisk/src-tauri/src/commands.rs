@@ -19,6 +19,7 @@ pub mod recyclebin;
 pub mod schedule;
 pub mod similar;
 pub mod startup;
+pub mod zalo;
 
 use nfd_core::health::{self, HealthScore, JunkFacts, ScanFacts, VolumeFacts};
 use nfd_core::insights::OldLargeOptions;

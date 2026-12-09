@@ -12,10 +12,15 @@
 //!   SafetyGate → Executor (quarantine), registry keys after a `.reg` backup;
 //!   all-users items in one elevated run ([`elevated`]).
 //! * [`runner`] — starting the vendor's uninstaller and waiting for it (Windows).
+//! * [`relocate`] — moving a folder to another drive behind a directory junction,
+//!   and back; [`zalo`] uses it for Zalo's folders (`docs/ZALO.md`).
 //!
 //! Nothing here deletes a file outside the Phase 3 path, and nothing is gone for
 //! good: files go to the quarantine or the Recycle Bin, registry keys to `.reg`
 //! backups.
+//! The one exception is [`relocate`]: once a folder's copy on the other drive
+//! is verified file by file and the junction reaches it, the original is a
+//! duplicate and is deleted for good (a Recycle Bin copy would free nothing).
 
 pub mod command;
 pub mod elevated;
@@ -26,10 +31,12 @@ pub mod junk;
 pub mod leftovers;
 pub mod names;
 pub mod registry;
+pub mod relocate;
 pub mod remove;
 pub mod runner;
 pub mod startup;
 pub mod usage;
+pub mod zalo;
 
 use serde::{Deserialize, Serialize};
 

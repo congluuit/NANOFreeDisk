@@ -70,6 +70,7 @@
 | ⏪ | **Time Machine**: an activity log of everything the app did, with one-click Restore (Recycle Bin, Quarantine, toggles) | Nothing is ever truly gone |
 | 🌐 | **English & Vietnamese everywhere**: UI, CLI, installer, tray and every "if you delete this…" note; more languages via PR | Built in from day one, CI checks both locales stay complete |
 | 🎨 | **Light / Dark / System / Custom theme**: Custom lets you pick your own colours (background, accent, risk colours, treemap palette) with live preview, presets and `theme.toml` import/export | Your tool, your look |
+|  | **Zalo on another drive**: see how much Zalo takes and where (messages, photos, videos, caches, old app versions), move its folders to another drive with a link left behind so Zalo works as before, every file checked before the original goes, undone on cancel or error, and back again with one click. Zalo's cache and old versions are cleaned like other junk; received files are never touched ([`docs/ZALO.md`](docs/ZALO.md)) | Zalo is often the biggest thing on a Vietnamese PC's C: drive |
 | 🔔 | Old & Large finder, empty folders & broken shortcuts, scheduled 🟢-only cleaning, Recycle Bin manager, folder quotas & alerts, free-space forecast, HTML report export, tray with per-drive free space, Explorer context menu, no telemetry | Small things that add up |
 
 <p align="center">

@@ -42,6 +42,7 @@ export const EXPERT_NAV: NavEntry[] = [
       { id: "programs", icon: "apps", label: "nav-programs" },
       { id: "oldlarge", icon: "drive", label: "nav-oldlarge" },
       { id: "tidy", icon: "folder", label: "nav-tidy" },
+      { id: "zalo", icon: "chat", label: "nav-zalo" },
     ],
   },
   {
@@ -83,6 +84,7 @@ export const TOOLS: ToolCard[] = [
   { id: "programs", icon: "apps", label: "nav-programs", when: "tools-when-programs", section: "space" },
   { id: "oldlarge", icon: "drive", label: "nav-oldlarge", when: "tools-when-oldlarge", section: "space" },
   { id: "tidy", icon: "folder", label: "nav-tidy", when: "tools-when-tidy", section: "space" },
+  { id: "zalo", icon: "chat", label: "nav-zalo", when: "tools-when-zalo", section: "space" },
   { id: "startup", icon: "power", label: "nav-startup-apps", when: "tools-when-startup", section: "health" },
   { id: "health", icon: "health", label: "nav-health", when: "tools-when-health", section: "health" },
   { id: "hardware", icon: "cpu", label: "nav-hardware", when: "tools-when-hardware", section: "health" },

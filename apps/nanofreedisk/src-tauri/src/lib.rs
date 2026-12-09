@@ -132,6 +132,7 @@ pub fn run() {
         .manage(commands::diskhealth::HealthState::default())
         .manage(commands::programs::ProgramsState::default())
         .manage(commands::startup::StartupState::default())
+        .manage(commands::zalo::ZaloState::default())
         .manage(commands::schedule::ScheduleState::default())
         .on_window_event(|window, event| {
             // started with Windows: closing the window keeps the app in the tray
@@ -316,6 +317,12 @@ pub fn run() {
             commands::startup::startup_set,
             commands::startup::startup_icons,
             commands::startup::startup_open_task_manager,
+            commands::zalo::zalo_status,
+            commands::zalo::zalo_drives,
+            commands::zalo::zalo_plan,
+            commands::zalo::zalo_move,
+            commands::zalo::zalo_cancel,
+            commands::zalo::zalo_reveal,
             commands::schedule::schedule_get,
             commands::schedule::schedule_set,
             commands::schedule::schedule_texts,

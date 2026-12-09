@@ -30,6 +30,7 @@
   import Duplicates from "./lib/views/Duplicates.svelte";
   import Programs from "./lib/views/Programs.svelte";
   import Startup from "./lib/views/Startup.svelte";
+  import Zalo from "./lib/views/Zalo.svelte";
   import Monitor from "./lib/views/Monitor.svelte";
   import { startMonitorSync } from "./lib/monitor/sync.svelte";
   import Health from "./lib/views/Health.svelte";
@@ -234,6 +235,8 @@
       <Programs />
     {:else if app.view === "startup"}
       <Startup />
+    {:else if app.view === "zalo"}
+      <Zalo />
     {:else if app.view === "monitor"}
       <Monitor />
     {:else if app.view === "health"}

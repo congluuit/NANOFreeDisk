@@ -76,6 +76,8 @@
     border-radius: var(--radius-sm);
     font-size: 0.86em;
     word-break: break-all;
+    /* a list is one line per item */
+    white-space: pre-line;
     max-height: 140px;
     overflow: auto;
   }
